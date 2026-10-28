@@ -15,10 +15,6 @@
       url = "github:caelestia-dots/shell";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    cmp-async-path = {
-      url = "git+https://codeberg.org/FelipeLema/cmp-async-path";
-      flake = false;
-    };
     deploy-rs = {
       url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -54,7 +50,7 @@
       url = "github:nix-community/neovim-nightly-overlay";
       inputs = {
         flake-parts.follows = "flake-parts";
-        nixpkgs.follows = "nixpkgs-unstable";
+        nixpkgs.follows = "nvim-nixpkgs";
       };
     };
     nix-auto-follow = {
@@ -83,12 +79,9 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    none-ls-extras = {
-      url = "github:nvimtools/none-ls-extras.nvim";
-      flake = false;
-    };
-    none-ls-php = {
-      url = "github:gbprod/none-ls-php.nvim";
+    nvim-nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    phpactor-nvim = {
+      url = "github:gbprod/phpactor.nvim/v1.0.1";
       flake = false;
     };
     sops-nix = {
@@ -99,24 +92,12 @@
       url = "github:danielvolchek/tailiscope.nvim";
       flake = false;
     };
-    tailwind-fold = {
-      url = "github:razak17/tailwind-fold.nvim";
-      flake = false;
-    };
-    telescope-emoji = {
-      url = "github:xiyaowong/telescope-emoji.nvim";
-      flake = false;
-    };
     telescope-heading = {
       url = "github:crispgm/telescope-heading.nvim";
       flake = false;
     };
     wrd-nvim = {
       url = "github:manning390/wrd.nvim/dev";
-      flake = false;
-    };
-    zinit = {
-      url = "github:zdharma-continuum/zinit";
       flake = false;
     };
   };

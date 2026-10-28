@@ -1,5 +1,23 @@
 local fn = require("config.functions")
 
+-- Resolve plugin functions when invoked, not while defining mappings. lze's
+-- on_require handlers then load and configure the relevant optional plugin.
+local function deferred(module)
+	return setmetatable({}, {
+		__index = function(_, method)
+			return function(...)
+				return require(module)[method](...)
+			end
+		end,
+	})
+end
+
+local function extension(name, method)
+	return function(...)
+		return require("telescope").extensions[name][method](...)
+	end
+end
+
 local function bind(op, outer_opts)
 	outer_opts = outer_opts or { noremap = true }
 	return function(lhs, rhs, opts)
@@ -54,16 +72,16 @@ nnoremap("<C-\\>", ":TmuxNavigatePrevious<cr>", { silent = true })
 inoremap("<S-Tab>", "<C-V><Tab>")
 
 -- Harpoon
-local harpoon = require("harpoon")
 nnoremap("<leader>a", function()
-	harpoon:list():add()
+	require("harpoon"):list():add()
 end)
 nnoremap("<leader>`", function()
+	local harpoon = require("harpoon")
 	harpoon.ui:toggle_quick_menu(harpoon:list())
 end)
 for i = 1, 9 do
 	nnoremap("<leader>" .. i, function()
-		harpoon:list():select(i)
+		require("harpoon"):list():select(i)
 	end)
 end
 -- nnoremap('<leader>t`', require 'harpoon.cmd-ui'.toggle_quick_menu)
@@ -72,39 +90,35 @@ end
 
 -- Telescope
 local mtel = require("config.telescope")
-local tel = require("telescope.builtin")
+local tel = deferred("telescope.builtin")
 nnoremap("<C-p>", mtel.project_files, { desc = "Search [P]roject" })
-nnoremap("<leader><space>", require("telescope.builtin").buffers, { desc = "[ ] Find existing buffers" })
-nnoremap("<leader>pr", require("telescope.builtin").oldfiles, { desc = "Find [R]ecently opened files" })
+nnoremap("<leader><space>", tel.buffers, { desc = "[ ] Find existing buffers" })
+nnoremap("<leader>pr", tel.oldfiles, { desc = "Find [R]ecently opened files" })
 nnoremap("<leader>pf", function()
 	tel.find_files({ no_ignore = true })
 end, { desc = "Search [F]iles" })
-nnoremap("<leader>ph", require("telescope.builtin").help_tags, { desc = "Search [H]elp" })
-nnoremap("<leader>pd", require("telescope.builtin").diagnostics, { desc = "Search [D]iagnostics" })
-nnoremap("<leader>pg", require("telescope").extensions.live_grep_args.live_grep_args, { desc = "Search by [G]rep" })
-nnoremap("<leader>p/", require("telescope.builtin").grep_string, { desc = "Search current [W]ord" })
-nnoremap("<leader>pb", require("telescope").extensions.bookmarks.bookmarks, { desc = "Search browser [B]ookmarks" })
+nnoremap("<leader>ph", tel.help_tags, { desc = "Search [H]elp" })
+nnoremap("<leader>pd", tel.diagnostics, { desc = "Search [D]iagnostics" })
+nnoremap("<leader>pg", extension("live_grep_args", "live_grep_args"), { desc = "Search by [G]rep" })
+nnoremap("<leader>p/", tel.grep_string, { desc = "Search current [W]ord" })
+nnoremap("<leader>pb", extension("bookmarks", "bookmarks"), { desc = "Search browser [B]ookmarks" })
 -- nnoremap('<leader>pg', function()
 -- 	tel.grep_string{ search = vim.fn.input("Grep For > ")} end)
 -- nnoremap('<leader>pw', function()
 -- 	tel.grep_string{ search = vim.fn.expand("<cword>")} end)
-nnoremap("<leader>pt", require("telescope").extensions.git_worktree.git_worktrees, { desc = "Search Work[T]rees" })
+nnoremap("<leader>pt", extension("git_worktree", "git_worktrees"), { desc = "Search Work[T]rees" })
 --nnoremap('<leader>pv', mtel.search_dotfiles, { desc = 'Search [V]im Configs' })
 nnoremap("<leader>px", mtel.search_nixconfig, { desc = "Search Ni[X] Configs" })
 nnoremap("<leader>p<space>", mtel.related_files, { desc = "[p ] Search related files" })
 nnoremap("<leader>/", mtel.fuzzy_buffer, { desc = "[/] Fuzzily search in current buffer" })
-nnoremap("z?", require("telescope.builtin").spell_suggest, { desc = "Suggest Spelling Correction" })
+nnoremap("z?", tel.spell_suggest, { desc = "Suggest Spelling Correction" })
 
 -- Lsp
 nnoremap("gd", vim.lsp.buf.definition, { silent = true, desc = "LSP: [G]oto [D]efinition" })
 nnoremap("gD", vim.lsp.buf.declaration, { silent = true })
 -- nnoremap('gr', vim.lsp.buf.references, {silent = true, desc = 'LSP: [G]oto [R]eferences'})
-nnoremap("gr", require("telescope.builtin").lsp_references, { silent = true, desc = "LSP: [G]oto [R]eferences" })
-nnoremap(
-	"gi",
-	require("telescope.builtin").lsp_implementations,
-	{ silent = true, desc = "LSP: [G]oto [I]mplementations" }
-)
+nnoremap("gr", tel.lsp_references, { silent = true, desc = "LSP: [G]oto [R]eferences" })
+nnoremap("gi", tel.lsp_implementations, { silent = true, desc = "LSP: [G]oto [I]mplementations" })
 nnoremap("gt", vim.lsp.buf.type_definition, { desc = "LSP: [G]oto [T]ype Definition" })
 nnoremap("g?", vim.diagnostic.open_float, { silent = true })
 nnoremap("<leader>cn", vim.lsp.buf.rename, { desc = "LSP: [R]e[n]ame" })
@@ -122,7 +136,7 @@ end, { desc = "Previous Error" })
 --nnoremap(']t', require'todo-comments'.jump_next, { desc = "Next todo comment"})
 --nnoremap('[t', require'todo-comments'.jump_prev, { desc = "Previous todo comment"})
 nnoremap("<leader>q", vim.diagnostic.setloclist)
-nnoremap("K", vim.lsp.buf.hover, { buffer = 0, desc = "LSP: Hover Documentation" }) -- Needs colemak rebind
+-- Neovim maps K to hover buffer-locally when an attached LSP supports it.
 nnoremap("<leader>f", ":Format<CR>", { desc = "LSP+Conform: [F]ormat" })
 -- nnoremap("<leader>d", ":OverseerRun<CR>", { desc = "[D]ispatch Overseer action" })
 -- nnoremap(sf('<C-%s>', h), vim.lsp.buf.signature_help, { desc = 'LSP: Signature Documentation'}) -- Needs colemak rebind
@@ -142,6 +156,7 @@ nnoremap("<leader>rI", ":Refactor inline_func")
 nnoremap("<leader>rb", ":Refactor extract_block")
 nnoremap("<leader>rbf", ":Refactor extract_block_to_file")
 vim.keymap.set({ "n", "x" }, "<leader>rr", function()
+	require("refactoring")
 	require("telescope").extensions.refactoring.refactors()
 end)
 
@@ -156,23 +171,16 @@ nnoremap("<leader>tz", ":TestSuite<CR>", { desc = "Tests: [T]est Suite [Z]" })
 -- nnoremap('<leader>tz', require('neotest').run, { desc = 'Tests: [T]est Suite [Z]' })
 
 -- Snippets
-local ls = require("luasnip")
+local ls = deferred("luasnip")
 vim.keymap.set({ "i", "s" }, "<C-k>", function()
-	print(ls.expand_or_jumpable())
-	-- if ls.expand_or_jumpable() then
-	ls.expand_or_jump()
-	-- end
-end, { silent = true })
+	return ls.expand_or_locally_jumpable() and "<Plug>luasnip-expand-or-jump" or "<C-k>"
+end, { expr = true, silent = true, desc = "Snippet: expand or jump forward" })
 vim.keymap.set({ "i", "s" }, "<C-j>", function()
-	-- if ls.jumpable(-1) then
-	ls.jump(-1)
-	-- end
-end, { silent = true })
+	return ls.locally_jumpable(-1) and "<Plug>luasnip-jump-prev" or "<C-j>"
+end, { expr = true, silent = true, desc = "Snippet: jump backward" })
 inoremap("<C-i>", function()
-	if ls.choice_active() then
-		ls.change_choice(1)
-	end
-end)
+	return ls.choice_active() and "<Plug>luasnip-next-choice" or "<C-i>"
+end, { expr = true, silent = true, desc = "Snippet: next choice, otherwise Tab" })
 -- nnoremap('<leader>s', '<cmd>source ~/.config/nvim/lua/manning390/luasnip.lua<cr>')
 
 -- Fugitive
@@ -183,11 +191,7 @@ nnoremap("<leader>g" .. j, ":diffget //3<cr>")
 nnoremap("<leader>g" .. f, ":diffget //2<cr>")
 nnoremap("<leader>gb", ":GBrowse<cr>", { desc = "Fugitive GBrowse to default" })
 vnoremap("<leader>gb", ":'<,'>GBrowse<cr>")
-nnoremap(
-	"<leader>ga",
-	require("telescope").extensions.githubcoauthors.coauthors,
-	{ desc = "Add github co-author from git history" }
-)
+nnoremap("<leader>ga", extension("githubcoauthors", "coauthors"), { desc = "Add github co-author from git history" })
 nnoremap("<leader>gm", function()
 	local branch = fn.getDefaultBranch()
 	vim.cmd(string.format("GBrowse origin/%s:%%", branch))
@@ -197,11 +201,11 @@ vnoremap("<leader>gm", function()
 	vim.cmd(string.format("'<,'>GBrowse origin/%s:%%", branch))
 end, { desc = "Fugitive GBrowse to default branch" })
 
-nnoremap("<leader>gw", require("telescope").extensions.git_worktree.create_git_worktree)
+nnoremap("<leader>gw", extension("git_worktree", "create_git_worktree"))
 
--- Leap see :help leap-mappings
-vim.keymap.set({ "n", "x", "o" }, "s", "<Plug>(leap)")
-vim.keymap.set("n", "S", "<Plug>(leap-from-window)")
+-- Leap's recommended jump bindings: s is bidirectional; S targets another window.
+vim.keymap.set({ "n", "x", "o" }, "s", "<Plug>(leap)", { desc = "Leap: jump in current window" })
+vim.keymap.set("n", "S", "<Plug>(leap-from-window)", { desc = "Leap: jump to another window" })
 
 -- Quick fix lists
 nnoremap("g" .. n, ":cnext<cr>", { silent = true })
@@ -212,7 +216,7 @@ nnoremap("gq", fn.toggleQuickfix, { silent = true, desc = "Toggle Quickfix Windo
 nnoremap("gf", ":edit <cfile><cr>")
 
 -- Split and join lines syntactically
-local tsj = require("treesj")
+local tsj = deferred("treesj")
 nnoremap("gm", tsj.toggle)
 nnoremap("gs", tsj.split)
 nnoremap("gJ", tsj.join)
@@ -235,21 +239,27 @@ nnoremap("0", function()
 end)
 nnoremap("~", fn.customCaseToggle)
 
-vim.keymap.set({ "n", "x", "o" }, "s", "<Plug>(leap)")
-vim.keymap.set("n", "S", "<Plug>(leap-from-window)")
-
-nnoremap("<leader>pm", ":PhpactorContextMenu<cr>")
+nnoremap("<leader>pm", ":PhpActor context_menu<cr>")
 
 -- Debugger dap
-local dap = require("dap")
-nnoremap("<F5>", dap.continue, { desc = "Start/contiue debugging" })
+local dap = deferred("dap")
+nnoremap("<F5>", dap.continue, { desc = "Start/continue debugging" })
 nnoremap("<F10>", dap.step_over, { desc = "Step over" })
 nnoremap("<F11>", dap.step_into, { desc = "Step into" })
 nnoremap("<F12>", dap.step_out, { desc = "Step out" })
 nnoremap("<leader>b", dap.toggle_breakpoint, { desc = "Toggle breakpoint" })
 nnoremap("<leader>dO", dap.step_over, { desc = "Step over (alt)" })
 nnoremap("<leader>dc", dap.run_to_cursor, { desc = "Run to cursor" })
-nnoremap("<leader>dr", dap.repl.toggle, { desc = "Toggle DAP REPL" })
+nnoremap("<leader>dt", dap.terminate, { desc = "Terminate debugging" })
+nnoremap("<leader>ds", function()
+	require("dap.ui.widgets").sidebar(require("dap.ui.widgets").scopes).open()
+end, { desc = "Show debug scopes" })
+nnoremap("<leader>dh", function()
+	require("dap.ui.widgets").hover()
+end, { desc = "Inspect value under cursor" })
+nnoremap("<leader>dr", function()
+	require("dap").repl.toggle()
+end, { desc = "Toggle DAP REPL" })
 nnoremap("<leader>d" .. j, dap.down, { desc = "Go down stack frame" })
 nnoremap("<leader>d" .. k, dap.up, { desc = "Go up stack frame" })
 

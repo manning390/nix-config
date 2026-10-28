@@ -64,8 +64,11 @@ in {
       homeManager = {pkgs, ...}: {
         imports = [
           ./_daily_logging.nix
+          ./_opencode_backup.nix
         ];
         home.sessionVariables = {
+          BROWSER = "${pkgs.wsl-open}/bin/wsl-open";
+          BROWSER_PROFILE = "default-release";
           TERM = "wezterm";
           PATH = "$HOME/.local/bin:$PATH";
         };
@@ -74,7 +77,7 @@ in {
           enable = true;
           package = pkgs.unstable.opencode;
           settings = {
-            experimental.policies = [
+            policies = [
               {
                 action = "provider.use";
                 resource = "opencode";
