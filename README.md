@@ -35,6 +35,7 @@ See the [documentation](docs/index.md) for setup guides and operational procedur
     - [x] samba
     - [?] arr
     - [x] backups
+- [ ] Set up Forgejo-to-GitHub push mirroring with a Forgejo-generated SSH deploy key, using Forgejo as the primary remote
 - [x] ISO generation, playbook for new hosts
 - [ ] Setup impermanence on all hosts
 - [ ] Investigate Glaciem's ZFS boot/mount issues and verify impermanence/root-reset behavior
