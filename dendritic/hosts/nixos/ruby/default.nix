@@ -28,7 +28,11 @@ in {
         gaming
       ];
 
-      nixos = {config, pkgs, ...}: {
+      nixos = {
+        config,
+        pkgs,
+        ...
+      }: {
         # Overwrite our default user identity
         local.identity.username = user;
 

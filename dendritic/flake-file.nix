@@ -16,7 +16,7 @@
   };
 
   config = {
-    nixpkgsVersion = "26.05";
+    nixpkgsVersion = "26.11";
 
     flake-file = {
       description = "Nix Configurations of Manning390";

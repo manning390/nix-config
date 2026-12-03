@@ -6,9 +6,11 @@
 | --- | --- |
 | [Host inventory](hosts.md) | Host type, description, and hardware collected with `just document-host`. |
 | [Host setup](new-host-playbook.md) | Add hosts, build installer ISOs, and install or reinstall NixOS. |
+| [Ruby / Sentry drive swap](ruby-sentry-drive-swap.md) | Verify disks, prepare backups and installers, exchange NVMe drives, reinstall, and restore each host. |
 | [Homelab backups](backups.md) | Configure passwords, run backups, copy off-site, and restore data. |
 | [Media stack](media-stack.md) | Connect Deluge, Prowlarr, Sonarr, Radarr, Bazarr, Jellyfin, and Seerr. |
 | [OpenCode backups](opencode-backups.md) | Sage's weekday session backups and how to restore them. |
+| [Firefox](firefox.md) | Privacy defaults, settings inspection, and comparing personal and Windows work profiles. |
 | [Neovim](../dendritic/features/cli/nvim/README.md) | Plugin declarations, lze loading, editor-only updates, and tests. |
 
 ## Configuration Design Concepts

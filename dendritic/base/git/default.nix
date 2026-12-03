@@ -111,6 +111,8 @@
         cfg = osConfig.local.git;
       in
         lib.mkIf cfg.enable {
+          programs.gh.enable = true;
+
           programs.git = {
             enable = true;
 
@@ -129,41 +131,40 @@
               github.user = "manning390";
 
               alias = let
-                bash = c: ''!bash -c '${c}' -''; # Wraps commands in bash
+                bash = text: "!bash -c ${lib.escapeShellArg text} -";
+                script = name: bash (builtins.readFile (./scripts + "/${name}.sh"));
               in {
+                # Everyday commands.
                 st = "status";
                 ci = "commit";
                 ca = "commit --amend";
                 co = "checkout";
                 cp = "cherry-pick";
                 br = "branch";
-                vi = "!nvim -c 'G'"; # Fugitive in vim
+                unstage = "restore --staged";
+                vi = "!nvim -c 'G'";
 
+                # History.
                 last = "log -1";
-                unstage = "reset HEAD --";
                 tree = "log --all --graph --decorate --oneline";
                 hist = "log --pretty=format:'%h %ad | %s%d [%an]' --graph --date=short";
 
-                # Complex, Require bash wrapping
-                # Copy branch name, requires copy
-                bc = bash "git branch --show-current | tr -d '\n' | copy";
+                # Branches and pull requests.
+                bc = bash ''branch=$(git symbolic-ref --quiet --short HEAD) && printf "%s" "$branch" | copy'';
                 by = "bc";
-                # Move a branch
-                mv = bash ''git branch -m "$1" "$2" && [ $(git ls-remote --heads origin "$1" | wc -l) = 1 ] && git push origin ":$1" "$2"'';
-                # Make a pr branch under pr number
-                pr = bash "git fetch origin pull/$1/head:pr-$1 && git checkout pr-$1";
-                # Search for a branch
-                fd = bash ''branch=$(git branch -a | grep -v remotes | grep "$1" | head -n1 | cut -c3-); [ -n "$branch" ] && git checkout "$branch"'';
-                yeet = bash "git add . && git commit"; # Add, commit
+                bm = script "branch-rename";
+                fd = script "branch-find";
+                pr = "!gh pr checkout";
+                rent = script "pull-base";
+                cull = script "branch-clean";
+
+                # Commit and sync.
+                yeet = bash ''git add --all && git commit "$@"'';
                 yt = "yeet";
-                yoink = bash ''git pull origin "$(git branch --show-current)"''; # Get remote head
+                yoink = "pull";
                 yk = "yoink";
-                # add, commit, force push
-                yolo = bash ''msg=$(curl -s https://whatthecommit.com/index.txt); git add . && git commit -m "$msg -yolo" && git push origin HEAD -f'';
-                # git pull origin main
-                rent = bash ''main=$(git branch --list master main | sed "s/^[* ]*//" | head -1); [ -n $main ] && git pull origin "$main"'';
-                # Delete all branches locally but main or master
-                cull = bash "git for-each-ref --format '%(refname:short)' refs/heads | grep -v 'master|main' | xargs git branch -D";
+                yolo = script "force-push";
+
                 clear = bash ''clear; echo "Good job."'';
               };
             };
