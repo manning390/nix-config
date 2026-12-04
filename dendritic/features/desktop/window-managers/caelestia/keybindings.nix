@@ -9,6 +9,7 @@
     cfg = config.local.desktop.caelestia;
     dwindle = osConfig.local.wm.hyprland.layout == "dwindle";
     screenshots = config.home.sessionVariables.CAELESTIA_SCREENSHOTS_DIR;
+    inherit (import ../_hyprland-bindings.nix {inherit lib;}) bind exec global;
 
     areaScreenshot = pkgs.writeShellApplication {
       name = "area-screenshot";
@@ -39,80 +40,100 @@
 
       wayland.windowManager.hyprland = {
         settings = {
-          # Historical lock and media keys.
-          bind = lib.mkAfter [
-            "$mod, L, global, caelestia:lock"
-            ", XF86AudioPlay, exec, playerctl play-pause"
-            ", XF86AudioNext, exec, playerctl next"
-            ", XF86AudioPrev, exec, playerctl previous"
-          ];
-
-          bindd =
+          bind = lib.mkAfter (
             [
+              (global "SUPER + L" "Lock screen" "caelestia:lock")
+              (exec "XF86AudioPlay" "Media play/pause" "playerctl play-pause" {})
+              (exec "XF86AudioNext" "Next media track" "playerctl next" {})
+              (exec "XF86AudioPrev" "Previous media track" "playerctl previous" {})
               # Shell and desktop utilities
-              "$mod, C, Clear notifications, global, caelestia:clearNotifs"
-              "$mod SHIFT, C, Copy selected colour, exec, hyprpicker -a"
-              "CTRL ALT, Delete, Session menu, global, caelestia:session"
-              "$mod CTRL, B, Sidebar, global, caelestia:sidebar"
-              "$mod, K, Toggle shell panels, global, caelestia:showall"
-              "$mod, period, Emoji picker, exec, caelestia emoji -p"
+              (global "SUPER + C" "Clear notifications" "caelestia:clearNotifs")
+              (exec "SUPER + SHIFT + C" "Copy selected colour" "hyprpicker -a" {})
+              (global "CTRL + ALT + Delete" "Session menu" "caelestia:session")
+              (global "SUPER + CTRL + B" "Sidebar" "caelestia:sidebar")
+              (global "SUPER + K" "Toggle shell panels" "caelestia:showall")
+              (exec "SUPER + period" "Emoji picker" "caelestia emoji -p" {})
 
               # Screenshots: selected area / immediate save / focused monitor
-              ", Print, Copy area and offer Save, exec, ${areaScreenshot}/bin/area-screenshot"
-              "SHIFT, Print, Copy and save area, exec, ${areaScreenshot}/bin/area-screenshot --save"
-              "$mod, Print, Copy focused monitor and offer Open or Save, exec, monitor-screenshot"
-              "$mod SHIFT, S, Frozen area to clipboard, global, caelestia:screenshotFreezeClip"
-              "$mod SHIFT ALT, S, Annotate area in Swappy, global, caelestia:screenshot"
+              (exec "Print" "Copy area and offer Save" "${areaScreenshot}/bin/area-screenshot" {})
+              (exec "SHIFT + Print" "Copy and save area" "${areaScreenshot}/bin/area-screenshot --save" {})
+              (exec "SUPER + Print" "Copy focused monitor and offer Open or Save" "monitor-screenshot" {})
+              (global "SUPER + SHIFT + S" "Frozen area to clipboard" "caelestia:screenshotFreezeClip")
+              (global "SUPER + SHIFT + ALT + S" "Annotate area in Swappy" "caelestia:screenshot")
 
               # Recording toggles; sound captures output audio, not microphone
-              "CTRL ALT, R, Toggle focused-monitor recording without audio, exec, caelestia record"
-              "$mod ALT, R, Toggle focused-monitor recording with output audio, exec, caelestia record -s"
+              (exec "CTRL + ALT + R" "Toggle focused-monitor recording without audio" "caelestia record" {})
+              (exec "SUPER + ALT + R" "Toggle focused-monitor recording with output audio" "caelestia record -s" {})
 
               # Existing file browser and searchable running-window picker
-              "$mod, P, File browser, exec, app2unit -s a kitty --directory ${lib.escapeShellArg config.home.homeDirectory} -e ${lib.escapeShellArg config.home.sessionVariables.FILE_BROWSER}"
-              "$mod, space, Running-window picker, exec, ${windowPicker}/bin/window-picker"
+              (exec "SUPER + P" "File browser" "app2unit -s a kitty --directory ${lib.escapeShellArg config.home.homeDirectory} -e ${lib.escapeShellArg config.home.sessionVariables.FILE_BROWSER}" {})
+              (exec "SUPER + space" "Running-window picker" "${windowPicker}/bin/window-picker" {})
 
               # Super+?: Hyprland matches the unshifted slash symbol on US/Colemak.
-              "$mod SHIFT, slash, Keybinding reference - Super plus question mark, exec, ${showReference}"
+              (exec "SUPER + SHIFT + slash" "Keybinding reference - Super plus question mark" showReference {})
             ]
-            ++ lib.optional dwindle "$mod, R, Enter resize mode - Escape or Enter exits, submap, resize";
-
-          # A normal release/exec binding can be shadowed by other Super chords;
-          # a global binding cannot. Support both left and right Super.
-          bindrd = map (
-            key: "$mod, ${key}, Application launcher on Super alone, exec, caelestia shell drawers toggle launcher"
-          ) ["Super_L" "Super_R"];
-
-          # Preserve repeating/locked volume keys and host-specific brightness.
-          bindel = lib.mkAfter ([
-              ", XF86AudioRaiseVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
-              ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+            ++ lib.optional dwindle (bind "SUPER + R" "Enter resize mode - Escape or Enter exits" ''hl.dsp.submap("resize")'' {})
+            # A release binding on a modifier only fires when used alone.
+            ++ map (
+              key: exec "SUPER + ${key}" "Application launcher on Super alone" "caelestia shell drawers toggle launcher" {release = true;}
+            ) ["Super_L" "Super_R"]
+            ++ [
+              (exec "XF86AudioRaiseVolume" "Volume +5%" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+" {
+                locked = true;
+                repeating = true;
+              })
+              (exec "XF86AudioLowerVolume" "Volume -5%" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" {
+                locked = true;
+                repeating = true;
+              })
+              (exec "XF86AudioMute" "Toggle output mute" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" {locked = true;})
             ]
             ++ lib.optionals cfg.showBrightness [
-              ", XF86MonBrightnessDown, exec, brightnessctl set 5%-"
-              ", XF86MonBrightnessUp, exec, brightnessctl set 5%+"
-            ]);
-          bindl = lib.mkAfter [
-            ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-          ];
+              (exec "XF86MonBrightnessDown" "Brightness -5%" "brightnessctl set 5%-" {
+                locked = true;
+                repeating = true;
+              })
+              (exec "XF86MonBrightnessUp" "Brightness +5%" "brightnessctl set 5%+" {
+                locked = true;
+                repeating = true;
+              })
+            ]
+          );
         };
 
         # Resize mode is deliberately dwindle-only. Preserve M/N/E/I directions
         # and their arrow aliases; always return to the default submap afterward.
-        extraConfig = lib.optionalString dwindle ''
-          submap = resize
-          binde = , M, resizeactive, -30 0
-          binde = , left, resizeactive, -30 0
-          binde = , N, resizeactive, 0 30
-          binde = , down, resizeactive, 0 30
-          binde = , E, resizeactive, 0 -30
-          binde = , up, resizeactive, 0 -30
-          binde = , I, resizeactive, 30 0
-          binde = , right, resizeactive, 30 0
-          bind = , Escape, submap, reset
-          bind = , Return, submap, reset
-          submap = reset
-        '';
+        submaps.resize = lib.mkIf dwindle {
+          settings.bind =
+            lib.concatMap (direction:
+              map (
+                key:
+                  bind key "Resize active window" "hl.dsp.window.resize({ x = ${toString direction.x}, y = ${toString direction.y}, relative = true })" {repeating = true;}
+              )
+              direction.keys) [
+              {
+                keys = ["M" "left"];
+                x = -30;
+                y = 0;
+              }
+              {
+                keys = ["N" "down"];
+                x = 0;
+                y = 30;
+              }
+              {
+                keys = ["E" "up"];
+                x = 0;
+                y = -30;
+              }
+              {
+                keys = ["I" "right"];
+                x = 30;
+                y = 0;
+              }
+            ]
+            ++ map (key: bind key "Exit resize mode" ''hl.dsp.submap("reset")'' {}) ["Escape" "Return"];
+        };
       };
 
       home.packages = [areaScreenshot windowPicker];

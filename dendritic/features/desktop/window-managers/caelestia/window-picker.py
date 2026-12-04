@@ -55,8 +55,10 @@ def main():
     if index is not None:
         # Focus by exact address, never by an editable menu label.
         subprocess.run(
-            ["hyprctl", "dispatch", "focuswindow",
-             f"address:{clients[index]['address']}"],
+            ["hyprctl", "dispatch",
+             "hl.dsp.focus({ window = "
+             + json.dumps(f"address:{clients[index]['address']}")
+             + " })"],
             check=True,
         )
 
