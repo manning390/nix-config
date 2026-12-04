@@ -2,7 +2,7 @@
   flake.aspects = {aspects, ...}: {
     hyprland = {
       description = "The wayland desktop compositor";
-      includes = with aspects; [gtk];
+      includes = with aspects; [gtk hyprland-keybindings];
 
       nixos = {
         config,
@@ -69,7 +69,6 @@
       }: let
         cursorName = "catppuccin-mocha-dark-cursors";
         cursorSize = 20;
-        inherit (import ./_hyprland-bindings.nix {inherit lib;}) bind exec;
       in {
         wayland.windowManager.hyprland = {
           enable = true;
@@ -89,96 +88,6 @@
                 scale = builtins.fromJSON (builtins.elemAt fields 2);
               })
               osConfig.local.hardware.monitors;
-            bind = let
-              cfg = osConfig.local.wm.hyprland;
-              directions = {
-                l = {
-                  arrow = "left";
-                  vi = "M";
-                };
-                r = {
-                  arrow = "right";
-                  vi = "I";
-                };
-                u = {
-                  arrow = "up";
-                  vi = "E";
-                };
-                d = {
-                  arrow = "down";
-                  vi = "N";
-                };
-              };
-              dwindleBinds =
-                [(bind "SUPER + T" "Toggle split direction" ''hl.dsp.layout("togglesplit")'' {})]
-                ++ builtins.concatLists (builtins.attrValues (
-                  builtins.mapAttrs (_dir: keys: [
-                    (bind "SUPER + ${keys.arrow}" "Focus ${keys.arrow}" ''hl.dsp.focus({ direction = "${keys.arrow}" })'' {})
-                    (bind "SUPER + ${keys.vi}" "Focus ${keys.arrow}" ''hl.dsp.focus({ direction = "${keys.arrow}" })'' {})
-                    (bind "SUPER + SHIFT + ${keys.arrow}" "Move window ${keys.arrow}" ''hl.dsp.window.move({ direction = "${keys.arrow}" })'' {})
-                    (bind "SUPER + SHIFT + ${keys.vi}" "Move window ${keys.arrow}" ''hl.dsp.window.move({ direction = "${keys.arrow}" })'' {})
-                  ])
-                  directions
-                ));
-              scrollingBinds =
-                lib.concatLists (lib.mapAttrsToList (dir: keys: [
-                    (bind "SUPER + ${keys.vi}" "Focus ${keys.arrow}" ''hl.dsp.layout("focus ${dir}")'' {})
-                    (bind "SUPER + SHIFT + ${keys.vi}" "Move ${keys.arrow}" (
-                      if dir == "l" || dir == "r"
-                      then ''hl.dsp.layout("swapcol ${dir}")''
-                      else ''hl.dsp.window.move({ direction = "${keys.arrow}" })''
-                    ) {})
-                  ])
-                  directions)
-                ++ [
-                  (bind "SUPER + SHIFT + up" "Grow column" ''hl.dsp.layout("colresize +conf")'' {})
-                  (bind "SUPER + SHIFT + down" "Shrink column" ''hl.dsp.layout("colresize -conf")'' {})
-                ];
-              # Super + [Shift +] {1..0} switches/moves to workspace {1..10}.
-              workspaceBinds = builtins.concatLists (builtins.genList (
-                  x: let
-                    ws = let
-                      c = (x + 1) / 10;
-                    in
-                      toString (x + 1 - (c * 10));
-                  in [
-                    (bind "SUPER + ${ws}" "Workspace ${toString (x + 1)}" "hl.dsp.focus({ workspace = ${toString (x + 1)} })" {})
-                    (bind "SUPER + SHIFT + ${ws}" "Move window to workspace ${toString (x + 1)} and follow" "hl.dsp.window.move({ workspace = ${toString (x + 1)}, follow = true })" {})
-                  ]
-                )
-                10);
-            in
-              [
-                (exec "SUPER + RETURN" "Terminal (Kitty)" "app2unit -s a kitty" {})
-                (bind "SUPER + ${cfg.closeKey}" "Close active window" "hl.dsp.window.close()" {})
-                (exec "ALT + F4" "Interactive kill mode (not ordinary close)" "hyprctl kill" {})
-                (bind "SUPER + SHIFT + Q" "Exit compositor immediately" "hl.dsp.exit()" {})
-                (bind "SUPER + V" "Toggle floating" ''hl.dsp.window.float({ action = "toggle" })'' {})
-                (bind cfg.pseudotileChord "Toggle pseudotiling" "hl.dsp.window.pseudo()" {})
-                (bind "SUPER + F" "Toggle fullscreen" "hl.dsp.window.fullscreen()" {})
-                (bind "SUPER + TAB" "Previous/current window" "hl.dsp.focus({ last = true })" {})
-              ]
-              ++ lib.optionals cfg.defaultScreenshots [
-                # Screen shots
-                (exec "Print" "Copy screenshot area" "app2unit -s a grimblast --notify copy area" {})
-                (exec "SHIFT + Print" "Copy and save screenshot area" "app2unit -s a grimblast --notify copysave area" {})
-              ]
-              ++ (
-                if cfg.layout == "dwindle"
-                then dwindleBinds
-                else []
-              )
-              ++ (
-                if cfg.layout == "scrolling"
-                then scrollingBinds
-                else []
-              )
-              ++ workspaceBinds
-              ++ [
-                (bind "SUPER + mouse:272" "Drag window" "hl.dsp.window.drag()" {mouse = true;})
-                (bind "SUPER + mouse:273" "Resize window with mouse" "hl.dsp.window.resize()" {mouse = true;})
-                (bind "SUPER + ALT + mouse:272" "Resize window with mouse" "hl.dsp.window.resize()" {mouse = true;})
-              ];
             config.general = {
               gaps_in = 5;
               gaps_out = 10;
