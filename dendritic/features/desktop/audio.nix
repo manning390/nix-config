@@ -8,10 +8,10 @@
         enable = true;
         alsa.enable = true;
         pulse.enable = true;
-        jack.enable = true;
       };
 
       environment.systemPackages = with pkgs; [
+        pipewire.jack # Use pw-jack <application> for JACK clients, not global LD_LIBRARY_PATH.
         headsetcontrol # minor support for G733 Logi headset
         ncpamixer # Audio levels cli
       ];

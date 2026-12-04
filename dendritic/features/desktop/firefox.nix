@@ -69,6 +69,8 @@
     homeManager = {
       programs.firefox = {
         enable = true;
+        # Keep existing profiles in place across Home Manager's XDG default change.
+        configPath = ".mozilla/firefox";
         # Use the policy-wrapped NixOS package, not a second HM installation.
         package = null;
         # Add per-profile settings/extensions here after reviewing exports.
