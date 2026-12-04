@@ -22,7 +22,7 @@
         config = {
           local.wm.hyprland = {
             closeKey = "Q";
-            pseudotileChord = "$mod SHIFT, P";
+            pseudotileChord = "SUPER + SHIFT + P";
             defaultScreenshots = false;
           };
           systemd.sleep.settings.Sleep = lib.mkIf (!config.local.desktop.caelestia.allowSuspend) {
@@ -185,7 +185,7 @@
             playerctl
           ];
 
-          wayland.windowManager.hyprland.settings.misc.force_default_wallpaper = 0;
+          wayland.windowManager.hyprland.settings.config.misc.force_default_wallpaper = 0;
         };
       };
     };

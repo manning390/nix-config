@@ -28,8 +28,11 @@
     };
 
     homeManager = {lib, ...}: {
-      wayland.windowManager.hyprland.settings.windowrule = lib.mkAfter [
-        "float on, match:class ^(1password)$"
+      wayland.windowManager.hyprland.settings.window_rule = lib.mkAfter [
+        {
+          match.class = "^(1password)$";
+          float = true;
+        }
       ];
     };
   };
