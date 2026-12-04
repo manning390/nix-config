@@ -138,6 +138,7 @@
         };
 
         home.pointerCursor = {
+          enable = true;
           gtk.enable = true;
           package = pkgs.unstable.catppuccin-cursors.mochaDark;
           name = cursorName;
