@@ -61,13 +61,24 @@ local function test()
 	local first = vim.api.nvim_get_current_buf()
 	vim.bo.textwidth = 73
 	vim.wo.number = true
+	vim.wo.relativenumber = true
 	vim.keymap.set("n", "j", "G", { buffer = true })
+	local code_actions = 0
+	local original_code_action = vim.lsp.buf.code_action
+	vim.lsp.buf.code_action = function()
+		code_actions = code_actions + 1
+	end
+	vim.keymap.set("n", "z?", "zz", { buffer = true })
 	-- Exercise root discovery from the actual project rc source.
 	vim.fn.writefile({ 'require("config.writing").enable()' }, root .. "/.nvim.lua")
 	dofile(root .. "/.nvim.lua")
-	assert(vim.b.writing_mode and vim.bo.textwidth == 0 and not vim.wo.number)
+	assert(vim.b.writing_mode and vim.bo.textwidth == 0)
+	assert(vim.wo.number and vim.wo.relativenumber, "writing mode must retain normal line numbers")
 	assert(clients[1].config.root_dir == root)
 	assert(clients[1].config.get_language_id(first, "text") == "plaintext")
+	assert(vim.tbl_contains(clients[1].settings.ltex.disabledRules["en-US"], "WHITESPACE_RULE"))
+	vim.fn.maparg("z?", "n", false, true).callback()
+	assert(code_actions == 1 and not vim.wo.spell, "writing corrections must use LTeX, not native spell")
 	assert(vim.fn.maparg("j", "n", false, true).expr == 1)
 	vim.cmd.edit(root .. "/chapters/two.txt")
 	local second = vim.api.nvim_get_current_buf()
@@ -90,6 +101,7 @@ local function test()
 	local data = vim.json.decode(table.concat(vim.fn.readfile(root .. "/.writing/ltex.json"), "\n"))
 	assert(#data.dictionary["en-US"] == 1 and data.dictionary["en-US"][1] == "Kaladin")
 	assert(data.disabledRules["en-US"][1] == "PASSIVE_VOICE")
+	assert(vim.tbl_contains(clients[1].settings.ltex.disabledRules["en-US"], "WHITESPACE_RULE"))
 	assert(#data.hiddenFalsePositives["en-US"] == 1)
 	assert(not clients[2].settings.ltex.dictionary, "project dictionaries must be isolated")
 	vim.cmd.buffer(first)
@@ -117,12 +129,14 @@ local function test()
 	vim.cmd("Write off")
 	assert(not vim.b.writing_mode and vim.bo.textwidth == 73 and vim.wo.number)
 	assert(vim.fn.maparg("j", "n", false, true).rhs == "G", "restore prior buffer mappings")
+	assert(vim.fn.maparg("z?", "n", false, true).rhs == "zz", "restore prior correction mapping")
 	assert(not clients[1] and clients[2], "disabling one project must leave the other running")
 	assert(#vim.diagnostic.get(first, { namespace = ns }) == 0)
 	writing.enable({ root = root })
 	assert(clients[3].settings.ltex.dictionary["en-US"][1] == "Kaladin", "reload persisted dictionary")
 	writing.disable()
 	vim.lsp.start, vim.lsp.get_clients, vim.fn.executable = original_start, original_clients, original_executable
+	vim.lsp.buf.code_action = original_code_action
 	vim.fn.delete(root, "rf")
 	vim.fn.delete(other, "rf")
 end

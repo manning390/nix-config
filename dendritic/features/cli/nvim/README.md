@@ -193,7 +193,7 @@ exclusions are not configured yet; those need examples of the custom syntax.
 
 ### Editing and reviewing
 
-- **`'ca`**: your existing LSP code-action binding. At an issue, select a
+- **`z?`** (in writing buffers) or **`'ca`**: open LSP code actions. At an issue, select a
   correction, **add to dictionary**, **hide false positive**, or **disable rule**.
   Choose **Writing: list buffer issues in quickfix** anywhere in a writing
   buffer to list only that chapter's spelling/grammar issues.
@@ -207,11 +207,14 @@ exclusions are not configured yet; those need examples of the custom syntax.
   the rc file again to restore its custom options.
 - **`:ZenMode`**: independently toggle the existing centered,
   distraction-free layout. Writing mode never enables zen automatically.
-- **`:Wrd`**: load your writing tools, now available on all Neovim-configured hosts.
+- **`:Wrd`**: open the word grid (up to five columns, adapting to window width).
+  Use `<C-Left>` / `<C-Right>` to move between columns; Enter replaces the
+  original word, while `<C-y>` copies without replacing it.
 
 Writing mode uses soft wrapping, word-boundary wraps, display-line movement
-(including your Colemak layout), no line numbers, and no automatic hard wrapping
+(including your Colemak layout), your usual line numbers, and no automatic hard wrapping
 or indentation. Counted vertical movements still operate on real lines.
+LTeX's `WHITESPACE_RULE` is disabled, so intentional indentation is not flagged.
 Buffer settings and mappings are restored on disable; window settings are restored
 when leaving writing buffers. LTeX+ is the single spelling source, so native spell
 underlines are disabled in writing windows. Conform skips its fallback codespell
@@ -223,6 +226,12 @@ Code actions persist immediately in **`.writing/ltex.json`** under the project
 root. This contains language-specific dictionaries, disabled rules, and hidden
 false positives. Commit it to share accepted names and decisions across chapters
 and machines. It is data, not executable Lua.
+
+For character names, put the cursor on the flagged name, press `z?`, and choose
+**add to dictionary**. It is then accepted across this project's chapters only.
+To keep these decisions local rather than committed, add `/.writing/` to the
+writing project's `.git/info/exclude` (or `.gitignore` for a shared ignore rule).
+This only ignores untracked files; already tracked dictionaries remain tracked.
 
 LTeX's **hide false positive** is sentence/rule-based, not a positional one-off
 ignore: another identical matching sentence can also be suppressed. **Disable

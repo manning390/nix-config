@@ -5,7 +5,7 @@ local group
 local buffer_options =
 	{ "textwidth", "wrapmargin", "formatoptions", "formatexpr", "indentexpr", "autoindent", "smartindent" }
 local window_options =
-	{ "wrap", "linebreak", "breakindent", "showbreak", "list", "number", "relativenumber", "colorcolumn", "spell" }
+	{ "wrap", "linebreak", "breakindent", "showbreak", "list", "colorcolumn", "spell" }
 
 local function normalize(path)
 	return vim.fs.normalize(vim.fn.fnamemodify(path, ":p")):gsub("/+$", "")
@@ -44,10 +44,19 @@ local function read_data(project)
 end
 
 local function settings(project)
-	return vim.tbl_deep_extend("force", {
+	local config = vim.tbl_deep_extend("force", {
 		language = project.language,
 		checkFrequency = "edit",
 	}, project.ltex, read_data(project))
+	-- Prose indentation is intentional, not a grammar issue. Merge this after
+	-- persisted rules so accepting another rule does not re-enable whitespace.
+	config.disabledRules = config.disabledRules or {}
+	local rules = config.disabledRules[project.language] or {}
+	if not vim.tbl_contains(rules, "WHITESPACE_RULE") then
+		table.insert(rules, "WHITESPACE_RULE")
+	end
+	config.disabledRules[project.language] = rules
+	return config
 end
 
 local function persist(project, command, field, argument)
@@ -187,8 +196,6 @@ local function update_window()
 		breakindent = true,
 		showbreak = "",
 		list = false,
-		number = false,
-		relativenumber = false,
 		colorcolumn = "",
 		-- LTeX is the single spelling source, including the project dictionary.
 		spell = false,
@@ -226,6 +233,16 @@ local function attach(buf)
 			return vim.v.count == 0 and rhs or counted
 		end, { buffer = buf, expr = true, desc = "Writing: move by display line" })
 	end
+	vim.api.nvim_buf_call(buf, function()
+		local old = vim.fn.maparg("z?", "n", false, true)
+		saved.mappings["z?"] = old.buffer == 1 and old or false
+	end)
+	-- Use the same checker for corrections and highlighting. Telescope's
+	-- spell_suggest enables native 'spell', which update_window then disables.
+	vim.keymap.set("n", "z?", vim.lsp.buf.code_action, {
+		buffer = buf,
+		desc = "Writing: spelling corrections and dictionary actions",
+	})
 	start_lsp(buf, project)
 end
 

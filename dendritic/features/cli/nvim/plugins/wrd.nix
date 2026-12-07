@@ -17,7 +17,11 @@
           cmd = "Wrd",
           on_require = "wrd",
           main = "wrd",
-          opts = {},
+          opts = {
+            picker = {
+              presentation = "grid",
+            },
+          },
         }
       '';
   };
