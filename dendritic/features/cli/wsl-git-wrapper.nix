@@ -35,8 +35,8 @@
 
       home.shellAliases = {
         git = lib.getExe git-wrapper;
-        pbcopy = ''powershell.exe -Command "Set-Clipboard -Value \$input"'';
-        pbpaste = ''powershell.exe -Command "Get-Clipboard"'';
+        # pbcopy = ''powershell.exe -Command "Set-Clipboard -Value \$input"'';
+        # pbpaste = ''powershell.exe -Command "Get-Clipboard"'';
       };
     };
   };

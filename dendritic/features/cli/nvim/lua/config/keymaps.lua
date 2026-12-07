@@ -106,7 +106,14 @@ nnoremap("<leader>pb", extension("bookmarks", "bookmarks"), { desc = "Search bro
 -- 	tel.grep_string{ search = vim.fn.input("Grep For > ")} end)
 -- nnoremap('<leader>pw', function()
 -- 	tel.grep_string{ search = vim.fn.expand("<cword>")} end)
-nnoremap("<leader>pt", extension("git_worktree", "git_worktrees"), { desc = "Search Work[T]rees" })
+nnoremap("<leader>pt", function()
+	require("telescope").extensions.git_worktree.git_worktree({
+		attach_mappings = function(_, map)
+			map({ "i", "n" }, "<C-f>", function() end, { desc = "Force deletion disabled" })
+			return true
+		end,
+	})
+end, { desc = "Search Work[T]rees" })
 --nnoremap('<leader>pv', mtel.search_dotfiles, { desc = 'Search [V]im Configs' })
 nnoremap("<leader>px", mtel.search_nixconfig, { desc = "Search Ni[X] Configs" })
 nnoremap("<leader>p<space>", mtel.related_files, { desc = "[p ] Search related files" })

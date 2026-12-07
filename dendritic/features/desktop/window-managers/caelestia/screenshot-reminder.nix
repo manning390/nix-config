@@ -56,7 +56,16 @@
       home.packages = [reminder];
 
       # No periodic timer: check at session start and on directory changes.
-      wayland.windowManager.hyprland.settings.exec-once = ["${command} --login"];
+      wayland.windowManager.hyprland.settings.on = [
+        {
+          _args = [
+            "hyprland.start"
+            (lib.generators.mkLuaInline ''
+              function() hl.exec_cmd(${lib.generators.toLua {} "${command} --login"}) end
+            '')
+          ];
+        }
+      ];
       systemd.user.services.screenshot-reminder = {
         Unit = {
           Description = "Remind about screenshots awaiting organization";

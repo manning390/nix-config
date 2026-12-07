@@ -70,7 +70,16 @@
         package = "git-worktree-nvim";
         lua =
           # lua
-          ''{ "git-worktree.nvim", dep_of = "telescope.nvim" }'';
+          ''
+            {
+              "git-worktree.nvim",
+              dep_of = "telescope.nvim",
+              after = function()
+                local Hooks = require("git-worktree.hooks")
+                Hooks.register(Hooks.type.SWITCH, Hooks.builtins.update_current_buffer_on_switch)
+              end,
+            }
+          '';
       };
     }
     // lib.mapAttrs (name: deps: {

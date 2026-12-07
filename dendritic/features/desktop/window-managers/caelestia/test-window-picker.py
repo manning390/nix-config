@@ -32,7 +32,9 @@ class WindowPickerTest(unittest.TestCase):
                 subprocess.CompletedProcess([], 0),
             ]
             picker.main()
-        self.assertEqual(run.call_args.args[0], ["hyprctl", "dispatch", "focuswindow", "address:0x123"])
+        self.assertEqual(run.call_args.args[0], [
+            "hyprctl", "dispatch", 'hl.dsp.focus({ window = "address:0x123" })',
+        ])
         self.assertEqual(run.call_args_list[1].kwargs["input"].count("\n"), 1)
 
     def test_empty_results_only_notify(self):
@@ -60,7 +62,7 @@ class WindowPickerTest(unittest.TestCase):
                 subprocess.CompletedProcess([], 0),
             ]
             picker.main()
-        self.assertEqual(run.call_args.args[0][-1], "address:0x456")
+        self.assertEqual(run.call_args.args[0][-1], 'hl.dsp.focus({ window = "address:0x456" })')
         self.assertEqual(run.call_args_list[1].kwargs["input"].count("\n"), 2)
 
 

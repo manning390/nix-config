@@ -25,6 +25,7 @@ in {
         discord
         _1password
         homelab
+        gaming
       ];
 
       nixos = {
@@ -50,6 +51,7 @@ in {
 
         # My defined configurations for modules
         local = {
+          ffxiv.enable = false;
           colemak_dhm.enable = true;
           wm.hyprland.devices = [
             {
