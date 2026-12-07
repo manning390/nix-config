@@ -1,6 +1,9 @@
 local wezterm = require 'wezterm'
 local config = wezterm.config_builder()
 
+-- Installed in WSL by the wezterm aspect; let the terminal set TERM, not the shell.
+config.term = "wezterm"
+
 config.default_domain = "WSL:NixOS"
 config.wsl_domains = {{
   name = 'WSL:NixOS',

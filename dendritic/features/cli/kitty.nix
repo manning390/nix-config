@@ -42,7 +42,6 @@
       };
 
       home.sessionVariables = lib.mkIf cfg.enable {
-        TERM = "kitty";
         KITTY_ENABLE_WAYLAND = "1";
       };
     };
