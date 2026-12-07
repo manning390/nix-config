@@ -104,6 +104,13 @@ local function test()
 	assert(not svelte_root:has_error(), "Svelte @attach syntax must parse without errors")
 	assert(svelte_root:sexpr():find("(attach_tag", 1, true), "the patched Svelte parser must recognize @attach")
 	vim.api.nvim_exec_autocmds("User", { pattern = "DeferredUIEnter", modeline = false })
+	assert(
+		vim.fn.maparg("<C-" .. vim.g.keymaps.k .. ">", "n"):find("TmuxNavigateUp", 1, true),
+		"smooth scrolling must not overwrite pane-up navigation"
+	)
+	for _, key in ipairs({ "<C-u>", "<C-d>" }) do
+		assert(vim.fn.maparg(key, "n", false, true).callback, "smooth scrolling must remain enabled for " .. key)
+	end
 	for _, name in ipairs({ "comment.nvim", "vim-pasta", "lualine.nvim", "harpoon2" }) do
 		assert(lze.state(name) == false, "UI startup must load plugin: " .. name)
 	end

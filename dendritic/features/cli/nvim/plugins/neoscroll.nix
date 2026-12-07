@@ -9,7 +9,10 @@
           "neoscroll.nvim",
           event = "DeferredUIEnter",
           main = "neoscroll",
-          opts = {},
+          opts = {
+            -- Keep smooth scrolling without overriding Colemak Ctrl+E pane navigation.
+            mappings = { "<C-u>", "<C-d>", "<C-b>", "<C-f>", "<C-y>", "zt", "zz", "zb" },
+          },
         }
       '';
   };
