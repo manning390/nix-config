@@ -93,7 +93,8 @@
           enable = true;
           flake = config.local.nix.flakePath;
           clean.enable = config.local.nix.gc.useNh;
-          clean.extraArgs = "--keep-since ${config.local.nix.gc.keepSince} --keep ${toString config.local.nix.gc.keepGenerations}";
+          # Preserve direnv caches so project environments survive scheduled cleanup.
+          clean.extraArgs = "--keep-since ${config.local.nix.gc.keepSince} --keep ${toString config.local.nix.gc.keepGenerations} --no-direnv";
         };
         environment.systemPackages = with pkgs; [
           nh
