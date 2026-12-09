@@ -6,6 +6,7 @@ in {
       includes = with aspects; [
         fish
         kitty
+        nix-lint
         nix-tree
         nvim
         tmux
