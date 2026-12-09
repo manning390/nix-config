@@ -21,6 +21,7 @@ in {
         usbdrives
         hdd-monitor
         homelab
+        abidan-archive-backup
       ];
 
       nixos = {
@@ -45,6 +46,7 @@ in {
         };
 
         local = {
+          abidan-archive-backup.enable = false;
           sops.generateKeys = false;
           shells = {
             systemShell = "zsh";
