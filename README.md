@@ -14,7 +14,7 @@ See the [documentation](docs/index.md) for setup guides and operational procedur
 ## TODO
 - [ ] Keybindings
     - [x] First pass: selected Caelestia/dwindle bindings, pickers and reference
-    - [ ] Test the first pass on Sentry and Ruby (Super+? opens the reference)
+    - [x] Test the first pass on Sentry and Ruby (Super+? opens the reference)
     - [ ] Second pass: ???
     - [ ] Experiment with workspace groups and multiple monitors; do not change current 1–10 numbering yet
     - [ ] Review deferred items in the temporary `keybind-review.md`
