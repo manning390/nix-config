@@ -17,6 +17,7 @@ in {
         jira
         nix-index
         herdr
+        ai
       ];
 
       nixos = {
@@ -29,6 +30,11 @@ in {
         ];
 
         local = {
+          ai = {
+            opencode.enable = true;
+            codex.enable = true;
+            litellm.enable = true;
+          };
           kitty.enable = false;
           wsl.windowsUser = "msmanning";
           shells = {
@@ -39,8 +45,6 @@ in {
         };
 
         environment.systemPackages = with pkgs; [
-          unstable.codex
-          bubblewrap
           github-copilot-cli
           gh
           python3
@@ -66,24 +70,19 @@ in {
           ./_daily_logging.nix
           ./_opencode_backup.nix
         ];
+        programs.opencode.settings.policies = [
+          {
+            action = "provider.use";
+            resource = "opencode";
+            effect = "deny";
+          }
+        ];
         home.sessionVariables = {
           BROWSER = "${pkgs.wsl-open}/bin/wsl-open";
           BROWSER_PROFILE = "default-release";
+          # Company gateway; SSO credentials remain managed by `lite login`.
+          LITELLM_PROXY_URL = "https://gateway.ai-infra.sage.com";
           PATH = "$HOME/.local/bin:$PATH";
-        };
-
-        programs.opencode = {
-          enable = true;
-          package = pkgs.unstable.opencode;
-          settings = {
-            policies = [
-              {
-                action = "provider.use";
-                resource = "opencode";
-                effect = "deny";
-              }
-            ];
-          };
         };
       };
     };

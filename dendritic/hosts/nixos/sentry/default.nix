@@ -30,6 +30,7 @@ in {
         nordvpn
         libreoffice
         caddy-local-ca
+        ai
       ];
 
       nixos = {
@@ -38,6 +39,7 @@ in {
         ...
       }: {
         local = {
+          ai.opencode.enable = true;
           # Work around unreliable resume until the hardware issue is diagnosed.
           desktop.caelestia.allowSuspend = false;
           desktop.caelestia.firefox.enable = true;
@@ -118,7 +120,6 @@ in {
 
         environment.systemPackages = with pkgs; [
           unstable.proton-vpn
-          unstable.opencode
         ];
 
         environment.sessionVariables.COLEMAK = "1";
