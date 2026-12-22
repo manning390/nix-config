@@ -13,6 +13,7 @@ class DeployTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+
         commands = {
             "deploy": """#!/usr/bin/env bash
 printf '%s\\n' "$@" > "$DEPLOY_ARGS"
@@ -31,6 +32,7 @@ exit "${NOM_EXIT:-0}"
             path = self.root / name
             path.write_text(contents)
             path.chmod(0o700)
+
         self.env = {
             **os.environ, "PATH": f"{self.root}:{os.environ['PATH']}",
             "DEPLOY_ARGS": str(self.root / "deploy.args"),
@@ -46,11 +48,13 @@ exit "${NOM_EXIT:-0}"
     def test_monitors_build_json_and_preserves_prompt_input(self):
         result = self.invoke("testhost", "--dry-activate")
         self.assertEqual(result.returncode, 0, result.stderr)
+
         args = self.root.joinpath("deploy.args").read_text().splitlines()
         self.assertEqual(args, [
             ".#testhost", "--no-progress", "--no-demarcate-output", "--dry-activate",
             "--", "--log-format", "internal-json", "-v",
         ])
+
         self.assertEqual(self.root.joinpath("nom.args").read_text().strip(), "--json")
         self.assertIn("deployment prompt received: fixture-answer", result.stdout)
         self.assertIn("deployment stderr", result.stdout)

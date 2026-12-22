@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
 export LC_ALL=C
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,6 +15,7 @@ for dependency in nix jq awk hostname; do
 done
 
 HOSTNAME="$(hostname)"
+
 if [[ ! "$HOSTNAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
     printf 'Unsupported hostname: %s\n' "$HOSTNAME" >&2
     exit 1
@@ -21,6 +23,7 @@ fi
 
 # Evaluate metadata only; collecting documentation never builds a system.
 METADATA="$(nix eval --json "$ROOT#hostMetadata")"
+
 HOST="$(jq -ce --arg hostname "$HOSTNAME" '.[$hostname] // empty' <<< "$METADATA")" || {
     printf 'Local hostname %s is not registered in local.hosts\n' "$HOSTNAME" >&2
     exit 1
@@ -51,6 +54,7 @@ read_optional() {
 
 START="<!-- host:$HOSTNAME:start -->"
 END="<!-- host:$HOSTNAME:end -->"
+
 {
     printf '%s\n## %s\n\n| Property | Value |\n| --- | --- |\n' "$START" "${HOSTNAME^}"
     row Type "$(jq -r '.type' <<< "$HOST")"
@@ -93,21 +97,25 @@ END="<!-- host:$HOSTNAME:end -->"
 
     DISKS="$(lsblk --json --bytes --nodeps --output NAME,TYPE,SIZE,MODEL,TRAN 2>/dev/null || printf '{"blockdevices":[]}')"
     jq -c '.blockdevices[] | select(.type == "disk")' <<< "$DISKS" > "$TEMP_DIR/disks"
+
     if [[ -s "$TEMP_DIR/disks" ]]; then
         while IFS= read -r disk; do
             NAME="$(jq -r '.name' <<< "$disk")"
             MODEL="$(jq -r '.model // "" | sub("^ +"; "") | sub(" +$"; "")' <<< "$disk")"
             TRANSPORT="$(jq -r '.tran // ""' <<< "$disk")"
             DETAILS="${MODEL:+$MODEL; }$(size "$(jq -r '.size' <<< "$disk")")"
+
             row "Disk /dev/$NAME" "$DETAILS${TRANSPORT:+; $TRANSPORT}"
         done < "$TEMP_DIR/disks"
     else
         row Disks 'Unavailable / no disks exposed'
     fi
+
     printf '\n%s\n' "$END"
 } > "$TEMP_DIR/entry"
 
 SOURCE="$DOCUMENT"
+
 if [[ ! -f "$SOURCE" ]]; then
     SOURCE="$TEMP_DIR/intro"
     cat > "$SOURCE" <<'EOF'

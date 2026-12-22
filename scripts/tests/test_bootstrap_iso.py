@@ -15,12 +15,14 @@ class BootstrapISOTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+
         self.key = self.root / "bootstrap"
         subprocess.run(
             ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(self.key)],
             check=True,
         )
         self.public = Path(str(self.key) + ".pub")
+
         fake_bin = self.root / "bin"
         fake_bin.mkdir()
         nix = fake_bin / "nix"
@@ -38,6 +40,7 @@ class BootstrapISOTests(unittest.TestCase):
             'cat "$source/authorized_keys" >> "$TEST_LOG"\n'
         )
         nix.chmod(0o700)
+
         self.env = {
             **os.environ,
             "PATH": f"{fake_bin}:{os.environ['PATH']}",
@@ -55,23 +58,27 @@ class BootstrapISOTests(unittest.TestCase):
     def test_only_public_material_is_passed_to_iso_build(self):
         result = self.invoke()
         self.assertEqual(result.returncode, 0, result.stderr)
+
         log = self.root.joinpath("nix.log").read_text()
         self.assertIn(self.public.read_text().strip(), log)
         self.assertIn("path:", log)
         self.assertNotIn("--impure", log)
         self.assertNotIn("PRIVATE KEY", log)
+
         self.assertEqual(self.root.joinpath("eval.log").read_text().splitlines(), [
             "eval", "--raw", f"{ROOT}#bootstrap.publicKey",
         ])
 
     def test_private_key_output_is_rejected_before_iso_build(self):
         self.env["TEST_KEY_FILE"] = str(self.key)
+
         result = self.invoke()
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(self.root.joinpath("nix.log").exists())
 
     def test_unavailable_key_output_stops_before_iso_build(self):
         self.env["TEST_EVAL_EXIT"] = "7"
+
         result = self.invoke()
         self.assertEqual(result.returncode, 7)
         self.assertFalse(self.root.joinpath("nix.log").exists())
@@ -81,6 +88,7 @@ class BootstrapISOTests(unittest.TestCase):
         source = self.root / "iso-source"
         shutil.copytree(ROOT / "bootstrap", source)
         source.joinpath("authorized_keys").write_text(key + "\n")
+
         result = subprocess.run(
             ["nix", "eval", "--json",
              f"path:{source}#nixosConfigurations.bootstrap.config.users.users.nixos.openssh.authorizedKeys.keys"],
@@ -99,6 +107,7 @@ class BootstrapISOTests(unittest.TestCase):
              "--apply", "s: { inherit (s) PasswordAuthentication KbdInteractiveAuthentication PermitRootLogin; }"],
             text=True, capture_output=True, check=True,
         )
+
         self.assertEqual(json.loads(result.stdout), {
             "PasswordAuthentication": False,
             "KbdInteractiveAuthentication": False,

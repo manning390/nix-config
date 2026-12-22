@@ -5,8 +5,10 @@ if [[ $# -lt 1 ]]; then
     echo "Usage: $0 <hostname> [deploy-options...]" >&2
     exit 2
 fi
+
 host="$1"
 shift
+
 if [[ ! "$host" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
     echo "Invalid hostname: $host" >&2
     exit 2

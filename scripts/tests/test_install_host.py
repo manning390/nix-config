@@ -25,26 +25,33 @@ class InstallerTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+
         self.addCleanup(patch.stopall)
         patch.dict(os.environ, {"XDG_STATE_HOME": str(self.root / "state")}).start()
         patch.object(installer, "ROOT", self.root / "repo").start()
+
         installer.ROOT.mkdir()
 
     def config(self):
         return {
-            "hostname": "testhost", "hostId": "1234abcd", "system": "x86_64-linux",
+            "hostname": "testhost",
+            "hostId": "1234abcd",
+            "system": "x86_64-linux",
             "keyPaths": ["/etc/ssh/host_testhost_ed25519_key"],
             "disks": {"main": {"device": "/dev/disk/by-id/fixture-disk"}},
         }
 
     def test_default_user_and_ipv6_store(self):
         self.assertEqual(installer.destination("192.0.2.1"), "nixos@192.0.2.1")
+
         uri = urlparse(installer.store_uri("2001:db8::1", mounted=True))
         self.assertEqual(uri.username, "nixos")
         self.assertEqual(uri.hostname, "2001:db8::1")
+
         query = parse_qs(uri.query)
         self.assertEqual(query["remote-store"], ["local?root=/mnt"])
         self.assertEqual(query["remote-program"], ["/run/current-system/sw/bin/bootstrap-nix-daemon"])
+
         for invalid in ["root@192.0.2.1", "-oProxyCommand=bad", "192.0.2.1;reboot"]:
             with self.assertRaises(ValueError):
                 installer.destination(invalid)
@@ -55,6 +62,7 @@ class InstallerTests(unittest.TestCase):
             installer.validate_config(config, "testhost", "x86_64"),
             ["/dev/disk/by-id/fixture-disk"],
         )
+
         for key, value in [
             ("hostId", ""), ("hostname", "different"), ("keyPaths", []),
             ("system", "aarch64-linux"), ("disks", {}),
@@ -68,8 +76,12 @@ class InstallerTests(unittest.TestCase):
             kwargs["stdout"].write("{ ... }: {}\n")
             kwargs["stdout"].flush()
 
-        with patch.object(installer, "remote", side_effect=scan) as remote, patch.object(installer, "run") as run:
+        with (
+            patch.object(installer, "remote", side_effect=scan) as remote,
+            patch.object(installer, "run") as run,
+        ):
             installer.fetch_hardware("testhost", "192.0.2.1")
+
         self.assertIn("--root / --no-filesystems", remote.call_args.args[1])
         self.assertIn("--input", run.call_args.args[0])
 
@@ -77,8 +89,13 @@ class InstallerTests(unittest.TestCase):
         path = installer.ROOT / "dendritic/hosts/nixos/testhost/hardware.nix"
         path.parent.mkdir(parents=True)
         path.write_text("existing\n")
-        with patch.object(installer, "remote") as remote, patch.object(installer, "run") as run:
+
+        with (
+            patch.object(installer, "remote") as remote,
+            patch.object(installer, "run") as run,
+        ):
             installer.fetch_hardware("testhost", "192.0.2.1")
+
         remote.assert_not_called()
         run.assert_not_called()
         self.assertEqual(path.read_text(), "existing\n")
@@ -87,12 +104,14 @@ class InstallerTests(unittest.TestCase):
         with patch.object(installer, "remote"), patch.object(installer, "run") as run:
             with self.assertRaisesRegex(ValueError, "empty hardware"):
                 installer.fetch_hardware("testhost", "192.0.2.1")
+
         run.assert_not_called()
 
     def test_remote_defaults_to_nixos_and_uses_control_connection(self):
         with patch.dict(os.environ, {"BOOTSTRAP_SSH_CONTROL_PATH": "/fixture/control"}):
             with patch.object(installer, "run") as run:
                 installer.remote("192.0.2.1", "true")
+
         command = run.call_args.args[0]
         self.assertIn("nixos@192.0.2.1", command)
         self.assertIn("ControlPath=/fixture/control", command)
@@ -106,6 +125,7 @@ class InstallerTests(unittest.TestCase):
             self.assertIn("inputs.disko.nixosModules.disko", module)
             self.assertNotIn("networking.hostId", module)
             self.assertNotIn("flake.aspects", module)
+
             subprocess.run(
                 ["nix-instantiate", "--parse", "--expr", module],
                 check=True, stdout=subprocess.DEVNULL,
@@ -116,8 +136,12 @@ class InstallerTests(unittest.TestCase):
         directory.mkdir(parents=True)
         path = directory / "disk.nix"
         path.write_text("existing\n")
-        with patch.object(installer, "remote") as remote, self.assertRaisesRegex(ValueError, "will not be overwritten"):
+        with (
+            patch.object(installer, "remote") as remote,
+            self.assertRaisesRegex(ValueError, "will not be overwritten"),
+        ):
             installer.write_disk("testhost", directory, "192.0.2.1")
+
         remote.assert_not_called()
         self.assertEqual(path.read_text(), "existing\n")
 
@@ -137,6 +161,7 @@ class InstallerTests(unittest.TestCase):
             };
           };
         }''')
+
         self.assertEqual(installer.evaluate(source, "testhost"), self.config())
 
     def test_confirmation_requires_exact_phrase(self):
@@ -145,8 +170,10 @@ class InstallerTests(unittest.TestCase):
 
     def test_build_monitors_stderr_without_capturing_it(self):
         result = subprocess.CompletedProcess([], 0, stdout="/nix/store/fixture-system\n")
+
         with patch.object(installer, "run", return_value=result) as run:
             path = installer.build("/nix/store/source", "testhost", "toplevel", self.root / "result")
+
         self.assertEqual(path, "/nix/store/fixture-system")
         self.assertEqual(run.call_args.args[0][:2], ["nom", "build"])
         self.assertEqual(run.call_args.kwargs["stdout"], subprocess.PIPE)
@@ -155,6 +182,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_build_failure_propagates(self):
         error = subprocess.CalledProcessError(42, ["nom", "build"])
+
         with patch.object(installer, "run", side_effect=error):
             with self.assertRaises(subprocess.CalledProcessError):
                 installer.build("/nix/store/source", "testhost", "toplevel", self.root / "result")
@@ -163,6 +191,7 @@ class InstallerTests(unittest.TestCase):
         path = self.root / "session.json"
         installer.save_state(path, {"phase": "partitioning"})
         installer.save_state(path, {"phase": "partitioned"})
+
         self.assertEqual(json.loads(path.read_text()), {"phase": "partitioned"})
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
@@ -170,6 +199,7 @@ class InstallerTests(unittest.TestCase):
         source = self.root / "source"
         source.mkdir()
         source.joinpath("flake.nix").write_text("{}\n")
+
         key = self.root / "host_testhost_ed25519_key"
         subprocess.run(
             ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
@@ -177,6 +207,7 @@ class InstallerTests(unittest.TestCase):
         )
         stage = self.root / "stage"
         installer.stage_files(stage, source, key, "testhost")
+
         private = stage / "etc/ssh/host_testhost_ed25519_key"
         self.assertEqual(private.stat().st_mode & 0o777, 0o600)
         self.assertTrue(private.read_text().startswith("-----BEGIN OPENSSH PRIVATE KEY-----"))
@@ -185,6 +216,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_prepare_only_cannot_partition_or_install(self):
         args = ["install-host.py", "testhost", "192.0.2.1", "--prepare-only"]
+
         with (
             patch("sys.argv", args),
             patch("sys.stdin.isatty", return_value=True),
@@ -197,11 +229,13 @@ class InstallerTests(unittest.TestCase):
             contextlib.redirect_stdout(io.StringIO()),
         ):
             installer.main()
+
         run.assert_not_called()
         finish.assert_not_called()
 
     def test_cancelled_erase_does_not_touch_target(self):
         args = ["install-host.py", "testhost", "192.0.2.1"]
+
         with (
             patch("sys.argv", args),
             patch("sys.stdin.isatty", return_value=True),
@@ -217,6 +251,7 @@ class InstallerTests(unittest.TestCase):
             self.assertRaises(ValueError),
         ):
             installer.main()
+
         run.assert_not_called()
         finish.assert_not_called()
         self.assertFalse(list(self.root.rglob("install-session.json")))
@@ -228,6 +263,7 @@ class InstallerTests(unittest.TestCase):
             "target": "192.0.2.1", "machine": "fixture-machine", "phase": "partitioned",
             "rootMount": "/dev/original ext4 /",
         })
+
         with (
             patch("sys.argv", ["install-host.py", "testhost", "192.0.2.1", "--resume"]),
             patch("sys.stdin.isatty", return_value=True),
@@ -240,6 +276,7 @@ class InstallerTests(unittest.TestCase):
             self.assertRaisesRegex(ValueError, "original target root"),
         ):
             installer.main()
+
         run.assert_not_called()
         finish.assert_not_called()
 
