@@ -113,7 +113,7 @@ Do not rely on a private key that will disappear when the target drive is erased
 
 Current repository state:
 
-- Ruby has `_disk-config.nix`, but its host does not import it.
+- Ruby has a `disk.nix` module, but its host does not import it.
 - Sentry has no Disko recipe.
 - Both active `hardware.nix` files contain old filesystem UUIDs.
 
@@ -138,34 +138,36 @@ non-conflicting path, such as `/games` or `/data`.
 
 ### Edit the repository
 
-Create or replace each host's `_disk-config.nix` with this template, using that
-host's **incoming** drive's serial-based ID:
+Create or replace each host's `disk.nix` with this template, replacing `HOSTNAME`
+with `ruby` or `sentry` and using that host's **incoming** drive's serial-based ID:
 
 ```nix
 {inputs, ...}: {
-  imports = [inputs.disko.nixosModules.disko];
+  flake.modules.nixos.disk-HOSTNAME = {
+    imports = [inputs.disko.nixosModules.disko];
 
-  disko.devices.disk.system = {
-    type = "disk";
-    device = "/dev/disk/by-id/REPLACE_INCOMING_WHOLE_DISK_ID";
-    content = {
-      type = "gpt";
-      partitions = {
-        ESP = {
-          size = "1G";
-          type = "EF00";
-          content = {
-            type = "filesystem";
-            format = "vfat";
-            mountpoint = "/boot";
+    disko.devices.disk.system = {
+      type = "disk";
+      device = "/dev/disk/by-id/REPLACE_INCOMING_WHOLE_DISK_ID";
+      content = {
+        type = "gpt";
+        partitions = {
+          ESP = {
+            size = "1G";
+            type = "EF00";
+            content = {
+              type = "filesystem";
+              format = "vfat";
+              mountpoint = "/boot";
+            };
           };
-        };
-        root = {
-          size = "100%";
-          content = {
-            type = "filesystem";
-            format = "ext4";
-            mountpoint = "/";
+          root = {
+            size = "100%";
+            content = {
+              type = "filesystem";
+              format = "ext4";
+              mountpoint = "/";
+            };
           };
         };
       };
@@ -176,9 +178,12 @@ host's **incoming** drive's serial-based ID:
 
 - Ruby's incoming ID must identify the **970 EVO non-Plus**.
 - Sentry's incoming ID must identify the **980 PRO**.
-- Import `./_disk-config.nix` from the host's **`nixos` module** in `default.nix`.
+- Import `self.modules.nixos."disk-${hostname}"` from the host's **`nixos` module**
+  in `default.nix`.
   Ruby already has an `imports` list for Framework hardware; extend that list
   rather than declaring `imports` twice.
+- Preserve an existing `networking.hostId`, or set a distinct stable eight-digit
+  hexadecimal value in `default.nix` if it is missing.
 - Remove the replaced `fileSystems` and old `swapDevices` entries from both
   `hardware.nix` files. Preserve the other hardware settings.
 - Remove or set Sentry's `local.sops.homeOnSeparatePartition` to `false`: the
@@ -193,7 +198,7 @@ Build them without switching:
 ```sh
 git status --short
 # Stage the specific new files so the Git-backed flake can see them.
-git add dendritic/hosts/nixos/ruby/_disk-config.nix dendritic/hosts/nixos/sentry/_disk-config.nix
+git add dendritic/hosts/nixos/ruby/disk.nix dendritic/hosts/nixos/sentry/disk.nix
 nix eval --json .#nixosConfigurations.ruby.config.disko.devices.disk
 nix eval --json .#nixosConfigurations.sentry.config.disko.devices.disk
 nix eval --json .#nixosConfigurations.ruby.config.fileSystems
