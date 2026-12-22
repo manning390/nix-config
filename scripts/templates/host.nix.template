@@ -1,4 +1,4 @@
-{config, ...}: let
+{self, ...}: let
     hostname = "HOSTNAME_PLACEHOLDER";
     user = "pch";
 in {
@@ -17,6 +17,8 @@ in {
             ];
 
             nixos = {
+                DISK_IMPORT_PLACEHOLDER
+                HOST_ID_PLACEHOLDER
                 local = {
                     shells = {
                         systemShell = "zsh";

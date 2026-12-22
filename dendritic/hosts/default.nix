@@ -113,6 +113,7 @@
     |> (flake:
       flake
       // {
+        bootstrap.publicKey = inputs.nix-private.bootstrap.publicKey;
         hostMetadata =
           lib.mapAttrs (hostname: host: {
             inherit (host) type system;

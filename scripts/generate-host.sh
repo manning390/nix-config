@@ -28,6 +28,10 @@ fi
 
 HOSTNAME="$1"
 shift
+if [[ ! "$HOSTNAME" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
+    echo "Error: invalid hostname" >&2
+    exit 1
+fi
 
 TYPE="nixos"
 ASPECTS=""
@@ -84,9 +88,14 @@ if [[ -n "$ASPECTS" ]]; then
     done
 fi
 
-HARDWARE_ASPECT="(hardware ${HOSTNAME})"
+HARDWARE_ASPECT="hardware (hardware._.hosts ${HOSTNAME})"
+DISK_IMPORT=""
+HOST_ID=""
 if [[ "$TYPE" == "wsl" ]]; then
     HARDWARE_ASPECT=""
+else
+    DISK_IMPORT="imports = [self.modules.nixos.\"disk-${HOSTNAME}\"];"
+    HOST_ID="networking.hostId = \"$(python3 -c 'import secrets; print(secrets.token_hex(4))')\";"
 fi
 
 
@@ -98,12 +107,17 @@ sed -i "s|HOSTNAME_PLACEHOLDER|${HOSTNAME}|g" "$HOST_FILE"
 sed -i "s|TYPE_PLACEHOLDER|${TYPE}|g" "$HOST_FILE"
 sed -i "s|ASPECTS_PLACEHOLDER|${ASPECTS_LIST}|g" "$HOST_FILE"
 sed -i "s|HARDWARE_ASPECT_PLACEHOLDER|${HARDWARE_ASPECT}|g" "$HOST_FILE"
+sed -i "s|DISK_IMPORT_PLACEHOLDER|${DISK_IMPORT}|g" "$HOST_FILE"
+sed -i "s|HOST_ID_PLACEHOLDER|${HOST_ID}|g" "$HOST_FILE"
 nix fmt "$HOST_FILE" -- --quiet
 git add "$HOST_FILE"
 
 echo "✓ Created host configuration at $HOST_FILE"
 echo ""
 echo "Next steps:"
-echo "1. Edit $HOST_FILE to customize your host configuration (update stateVersion)"
-echo "2. Run 'just check' to verify the configuration"
-echo "3. Build with 'just build'"
+echo "- Edit $HOST_FILE to customize your host configuration (update stateVersion)"
+if [[ "$TYPE" == "nixos" ]]; then
+    echo "- Add disk.nix exporting flake.modules.nixos.disk-${HOSTNAME}, and generate hardware"
+fi
+echo "- Run 'just check' to verify the configuration"
+echo "- Build with 'just build'"
