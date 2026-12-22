@@ -45,12 +45,12 @@ in {
         };
 
         environment.systemPackages = with pkgs; [
-          github-copilot-cli
           gh
           python3
           gcc
           gnumake
         ];
+
         systemd.tmpfiles.rules = [
           "L+ /usr/bin/bash - - - - /run/current-system/sw/bin/bash"
         ];
@@ -80,9 +80,9 @@ in {
         home.sessionVariables = {
           BROWSER = "${pkgs.wsl-open}/bin/wsl-open";
           BROWSER_PROFILE = "default-release";
+          PATH = "$HOME/.local/bin:$PATH";
           # Company gateway; SSO credentials remain managed by `lite login`.
           LITELLM_PROXY_URL = "https://gateway.ai-infra.sage.com";
-          PATH = "$HOME/.local/bin:$PATH";
         };
       };
     };
