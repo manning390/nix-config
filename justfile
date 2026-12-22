@@ -59,7 +59,7 @@ build-iso host:
   nixos-rebuild build-image --flake ".#{{host}}" --image-variant iso-installer
 
 deploy host:
-  nix develop -c deploy .#{{host}}
+  nix develop -c bash ./scripts/deploy.sh "{{host}}"
 
 deploy-dry host:
-  nix develop -c deploy --dry-activate .#{{host}}
+  nix develop -c bash ./scripts/deploy.sh "{{host}}" --dry-activate
