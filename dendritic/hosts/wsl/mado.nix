@@ -14,6 +14,7 @@ in {
         (homeManager._.users user)
         nix-index
         caddy-local-ca
+        ai
       ];
 
       nixos = {
@@ -22,6 +23,7 @@ in {
         ...
       }: {
         local = {
+          ai.opencode.enable = true;
           shells = {
             systemShell = "zsh";
             userShell = "zsh";
@@ -52,9 +54,6 @@ in {
 
         environment.systemPackages = with pkgs; [
           bash
-          unstable.codex
-          bubblewrap
-          unstable.opencode
         ];
         systemd.tmpfiles.rules = [
           "L+ /usr/bin/bash - - - - /run/current-system/sw/bin/bash"

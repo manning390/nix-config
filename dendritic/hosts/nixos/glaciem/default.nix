@@ -31,12 +31,11 @@ in {
         ...
       }: let
         nixCfgPath = "/home/${user}/nix-config";
+        hostImports = name: self.modules.nixos."${name}-${hostname}";
       in {
-        imports = [
-          self.modules.nixos.impermanence-glaciem
-          ./_disk-config.nix
-          ./_homelab.nix
-        ];
+        imports =
+          ["impermanence" "disk" "homelab"]
+          |> map hostImports;
 
         # Experiment to check how frequently drives would spindown
         services.hdd-monitor = {

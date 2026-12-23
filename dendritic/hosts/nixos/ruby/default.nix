@@ -37,6 +37,7 @@ in {
         # Overwrite our default user identity
         local.identity.username = user;
 
+        # disk-ruby is a migration recipe; active filesystems remain in hardware.nix.
         imports = [inputs.nixos-hardware.nixosModules.framework-13-7040-amd];
 
         # No swap/resume device is configured, so only suspend is supported.

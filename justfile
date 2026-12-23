@@ -42,6 +42,14 @@ new-host *args:
 new-hardware hostname *args:
   ./scripts/generate-hardware.sh "{{hostname}}" {{args}}
 
+# Build the generic installer using the established bootstrap public key.
+build-bootstrap-iso:
+  bash ./scripts/build-bootstrap-iso.sh
+
+# Guided installation; SSH defaults to the bootstrap ISO's nixos user.
+install-host hostname target_ip *args:
+  python3 ./scripts/install-host.py "{{hostname}}" "{{target_ip}}" {{args}}
+
 # Collect this host's hardware and refresh its documentation entry.
 document-host:
   bash ./scripts/document-host.sh
@@ -51,7 +59,7 @@ build-iso host:
   nixos-rebuild build-image --flake ".#{{host}}" --image-variant iso-installer
 
 deploy host:
-  nix develop -c deploy .#{{host}}
+  nix develop -c bash ./scripts/deploy.sh "{{host}}"
 
 deploy-dry host:
-  nix develop -c deploy --dry-activate .#{{host}}
+  nix develop -c bash ./scripts/deploy.sh "{{host}}" --dry-activate

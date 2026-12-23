@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATE_FILE="${SCRIPT_DIR}/templates/hardware.nix.template"
 
@@ -33,6 +34,7 @@ shift
 GENERATOR_ARGS=()
 INPUT_FILE=""
 ROOT_SPECIFIED=false
+
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --root)
@@ -59,6 +61,7 @@ done
 
 HOST_DIR="dendritic/hosts/nixos/${HOSTNAME}"
 HW_FILE="${HOST_DIR}/hardware.nix"
+
 HW_CONFIG_FILE="$(mktemp)"
 trap 'rm -f "$HW_CONFIG_FILE"' EXIT
 
@@ -77,6 +80,7 @@ if [[ -n "$INPUT_FILE" ]]; then
         echo "Error: Hardware input file not found at $INPUT_FILE"
         exit 1
     fi
+
     cp "$INPUT_FILE" "$HW_CONFIG_FILE"
 elif [[ "$ROOT_SPECIFIED" == true ]]; then
     nixos-generate-config --show-hardware-config "${GENERATOR_ARGS[@]}" > "$HW_CONFIG_FILE"
@@ -92,9 +96,11 @@ import sys
 template_path, config_path, output_path, hostname = sys.argv[1:]
 template = Path(template_path).read_text()
 hardware_config = Path(config_path).read_text().strip()
+
 output = template.replace("HOSTNAME_PLACEHOLDER", hostname).replace(
     "HW_CONFIG_PLACEHOLDER", hardware_config
 )
+
 Path(output_path).write_text(output)
 PY
 

@@ -8,6 +8,11 @@
       packages = with pkgs; [
         just
         nixos-rebuild
+        nix-output-monitor
+        sops
+        ssh-to-age
+        openssh
+        (python3.withPackages (ps: [ps.ruamel-yaml]))
         inputs.deploy-rs.packages.${system}.default
       ];
     };

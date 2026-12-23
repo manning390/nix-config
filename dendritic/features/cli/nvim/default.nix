@@ -31,6 +31,16 @@ in {
   flake.aspects.nvim = {
     description = "The goat editor";
 
+    nixos = {inputs, ...}: {
+      # Home Manager wraps the nightly editor with the host package set.
+      # Keep that wrapper in sync with the editor's dedicated Nixpkgs input.
+      nixpkgs.overlays = [
+        (_: prev: {
+          inherit (inputs.nvim-nixpkgs.legacyPackages.${prev.stdenv.hostPlatform.system}) wrapNeovimUnstable;
+        })
+      ];
+    };
+
     homeManager = {
       inputs,
       osConfig,

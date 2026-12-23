@@ -76,15 +76,18 @@ PREF_LINE = re.compile(
 def read_preferences(path):
     """Parse literal preference values without evaluating JavaScript."""
     values = {}
+
     for line in path.read_text(encoding="utf-8-sig").splitlines():
         match = PREF_LINE.match(line)
         if not match:
             continue
+
         name = json.loads(match[1])
         if name in PREFERENCES:
             value = json.loads(match[2])
             if type(value) in (bool, int, str):
                 values[name] = value
+
     return dict(sorted(values.items()))
 
 
@@ -93,12 +96,15 @@ def export_profile(profile, label):
     user_js = profile / "user.js"
     extensions_file = profile / "extensions.json"
     extensions = None
+
     if extensions_file.exists():
         data = json.loads(extensions_file.read_text(encoding="utf-8-sig"))
         extensions = []
+
         for addon in data.get("addons", []):
             if addon.get("type") != "extension":
                 continue
+
             extensions.append({
                 "id": addon.get("id"),
                 "name": (addon.get("defaultLocale") or {}).get("name"),
@@ -107,6 +113,7 @@ def export_profile(profile, label):
                 "userDisabled": addon.get("userDisabled"),
                 "appDisabled": addon.get("appDisabled"),
             })
+
         extensions.sort(key=lambda addon: addon["id"] or "")
 
     return {
@@ -131,11 +138,13 @@ def main():
     parser.add_argument("profile", type=Path, help="Firefox profile root directory")
     parser.add_argument("--label", required=True, help="For example: sage/work")
     args = parser.parse_args()
+
     try:
         result = export_profile(args.profile, args.label)
     except (OSError, ValueError, TypeError, AttributeError) as error:
         print(f"Cannot export profile: {error}", file=sys.stderr)
         return 1
+
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0
 
