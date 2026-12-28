@@ -26,6 +26,7 @@ in {
         _1password
         homelab
         gaming
+        caddy-local-ca
       ];
 
       nixos = {
