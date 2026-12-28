@@ -70,13 +70,16 @@ in {
           ./_daily_logging.nix
           ./_opencode_backup.nix
         ];
-        programs.opencode.settings.policies = [
-          {
-            action = "provider.use";
-            resource = "opencode";
-            effect = "deny";
-          }
-        ];
+        programs.opencode.settings = {
+          model = "litellm/gpt-6.1-sol";
+          policies = [
+            {
+              action = "provider.use";
+              resource = "opencode";
+              effect = "deny";
+            }
+          ];
+        };
         home.sessionVariables = {
           BROWSER = "${pkgs.wsl-open}/bin/wsl-open";
           BROWSER_PROFILE = "default-release";
