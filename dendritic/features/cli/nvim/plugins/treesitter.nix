@@ -14,7 +14,7 @@
         # @attach support: upstream PR #20 waiting for merge.
         # https://github.com/tree-sitter-grammars/tree-sitter-svelte/pull/20
         (pkgs.neovimUtils.grammarToPlugin (pkgs.vimPlugins.nvim-treesitter.grammarPlugins.svelte.origGrammar.overrideAttrs (old: {
-          patches = (old.patches or []) ++ [../tree-sitter-svelte-pr-20.patch];
+          patches = (old.patches or []) ++ [../patches/tree-sitter-svelte-pr-20.patch];
         })))
       ];
     };

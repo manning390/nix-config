@@ -46,7 +46,7 @@
         input = "browser-bookmarks";
         dependencies = pkgs: [pkgs.vimPlugins.sqlite-lua];
         overrideAttrs = old: {
-          patches = (old.patches or []) ++ [../browser-bookmarks-crlf.patch];
+          patches = (old.patches or []) ++ [../patches/browser-bookmarks-crlf.patch];
         };
         lua =
           # lua

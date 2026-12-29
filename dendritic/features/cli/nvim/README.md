@@ -7,15 +7,15 @@
   They do not import a per-plugin helper.
   Closely related plugins share a modules, see `treesitter.nix` & `telescope.nix`
   Each plugin keeps its own record and can still be disabled independently.
-- `options.nix` exports the shared plugin record options as `modules.flake.nvim-options`.
-  `default.nix` imports the exported definition directly to avoid recursively reading `self` during root module collection.
-- `_bundle.nix` resolves the records into Home Manager packages, extra executable packages, runtime paths, and one generated Lua spec list.
-- `default.nix` wires that bundle into the Neovim Home Manager aspect.
+- `plugin-options.nix` declares the shared plugin record options as a flake-parts module discovered by `import-tree`; no explicit import is needed.
+- `plugin-bundle.nix` is a flake-parts module discovered by `import-tree`. It creates the shared plugin package overrides, resolves records into plugin packages, extra executable packages, runtime paths, and one generated Lua spec list, wires the bundle into Home Manager, and exposes plugin update metadata.
+  It also supplies `nvimPkgs` to the editor tool list in `default.nix`.
   The generated module is installed as `lua/config/plugin-specs.lua` and is not checked into Git.
 - `lua/config/loader.lua` translates explicit `main` + `opts` into setup hooks, then passes all specs to a single `lze.load()` call for cross-plugin ordering.
 - `lua/config/` contains editor settings, mappings, and larger configurations.
   Separate Lua configuration files are optional, not a loader requirement.
 - `default.nix` lists shared language servers, formatters, and executables alongside the bundle's plugin-specific executable packages.
+- `patches/` contains source patch files referenced by plugin declarations. Small compatibility substitutions stay inline in their owning plugin modules.
 
 ## A nixpkgs plugin
 
