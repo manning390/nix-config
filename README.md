@@ -22,16 +22,6 @@ See the [documentation](docs/index.md) for setup guides and operational procedur
     - [ ] Second pass: ???
     - [ ] Experiment with workspace groups and multiple monitors; do not change current 1–10 numbering yet
     - [ ] Review deferred items in the temporary `keybind-review.md`
-- [x] Dendritic
-    - [x] Convert all non-dendritic modules to dendritic
-    - [x] Convert hosts to new dendritic style
-    - [x] Clean up old files
-- [x] Nvim
-    - [x] Convert nvim to use nixpkgs instead of lazy.nvim for plugins (solution slightly bespoke)
-    - [x] Setup dap with nvim for debugger
-    - [x] Setup refactoring plugin for nvim
-    - [x] Setup c# env on nvim
-- [x] Set up auto ssh via nix-private
 - [ ] Finish homelab modules
     - [x] immich
     - [x] clip
@@ -39,7 +29,7 @@ See the [documentation](docs/index.md) for setup guides and operational procedur
     - [x] samba
     - [?] arr
     - [x] backups
-- [ ] Set up Forgejo-to-GitHub push mirroring with a Forgejo-generated SSH deploy key, using Forgejo as the primary remote
+    - [ ] Set up Forgejo-to-GitHub push mirroring with a Forgejo-generated SSH deploy key, using Forgejo as the primary remote
 - [x] ISO generation, playbook for new hosts
 - [ ] Setup impermanence on all hosts
 - [ ] Investigate Glaciem's ZFS boot/mount issues and verify impermanence/root-reset behavior
