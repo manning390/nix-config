@@ -48,16 +48,34 @@ in {
       ...
     }: let
       neovim = inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      enabledPlugins = lib.filterAttrs (_: plugin: plugin.enable && plugin.enableFor osConfig) plugins;
+      nixpkgsPlugins = lib.filterAttrs (_: plugin: builtins.isString plugin.package) enabledPlugins;
+
+      # Patch the shared package set so dependencies cannot reintroduce originals.
+      nixpkgsPluginOverrides = _: previousPlugins:
+        nixpkgsPlugins
+        |> builtins.attrValues
+        |> map (plugin: {
+          name = plugin.package;
+          value = previousPlugins.${plugin.package}.overrideAttrs plugin.overrideAttrs;
+        })
+        |> builtins.listToAttrs;
+
       # Give editor plugins/tools their own update cadence. LuaRocks-backed
       # plugins must also use the nightly editor's LuaJIT package set.
       nvimPkgs = import inputs.nvim-nixpkgs {
         system = pkgs.stdenv.hostPlatform.system;
         inherit (pkgs) config;
-        overlays = [(_: _: {neovim-unwrapped = neovim;})];
+        overlays = [
+          (_: _: {neovim-unwrapped = neovim;})
+          (_: prev: {
+            vimPlugins = prev.vimPlugins.extend nixpkgsPluginOverrides;
+          })
+        ];
       };
       bundle = import ./_bundle.nix {
         inherit lib inputs;
-        plugins = lib.filterAttrs (_: plugin: plugin.enable && plugin.enableFor osConfig) plugins;
+        plugins = enabledPlugins;
         pkgs = nvimPkgs;
       };
       runtimePathsLua =

@@ -33,7 +33,8 @@
         lib.optionalAttrs (dependencies != []) {
           dependencies = (old.dependencies or []) ++ dependencies;
         }
-        // declaration.overrideAttrs old);
+        # String-valued packages already use the shared vimPlugins override.
+        // lib.optionalAttrs (!builtins.isString declaration.package) (declaration.overrideAttrs old));
     };
 in {
   packages = lib.mapAttrsToList resolve enabledPlugins;

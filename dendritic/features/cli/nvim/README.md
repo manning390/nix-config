@@ -86,6 +86,8 @@ declarations stay together in the owning plugin/group module. After adding an in
 - `dependencies = pkgs: [...]`: adds plugin dependencies to the package recipe.
   Installation dependencies do not replace explicit lze loading relationships.
 - `overrideAttrs = old: {...}`: escape hatch for native builds or patches.
+  Named nixpkgs packages are overridden in the shared `vimPlugins` set, so
+  dependent plugins use the same patched package rather than reintroducing the original.
 - `extraPackages = pkgs: [...]`: executable dependencies, installed by Home Manager.
 - `runtimePaths = pkgs: [...]`: additional runtime paths;
   eg. used for Treesitter's Nix-built parsers and grammar parsers patches.
