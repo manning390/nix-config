@@ -589,11 +589,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796208495,
-        "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
+        "lastModified": 1797808816,
+        "narHash": "sha256-vJFigjmXHH8iHNqF5rExgZeRZktXNgyxaGLo+jFnY28=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
+        "rev": "1fbe61b5b2777efca71359c92e61e1a638760997",
         "type": "github"
       },
       "original": {
@@ -669,11 +669,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796208495,
-        "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
+        "lastModified": 1797808816,
+        "narHash": "sha256-vJFigjmXHH8iHNqF5rExgZeRZktXNgyxaGLo+jFnY28=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
+        "rev": "1fbe61b5b2777efca71359c92e61e1a638760997",
         "type": "github"
       },
       "original": {
@@ -712,6 +712,23 @@
         "owner": "nixos",
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nvim-web-devicons": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798427033,
+        "narHash": "sha256-OdF5dKwp2D1IWHwePM/CEGxxti3EAyHRHrbIESwa5uc=",
+        "owner": "nvim-tree",
+        "repo": "nvim-web-devicons",
+        "rev": "99718901636ea94747e559304fdb8dfff2cc32bd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nvim-tree",
+        "ref": "nvim-web-devicons-v0.101.1",
+        "repo": "nvim-web-devicons",
         "type": "github"
       }
     },
@@ -777,6 +794,7 @@
         "nixpkgs-darwin": "nixpkgs-darwin",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nvim-nixpkgs": "nvim-nixpkgs",
+        "nvim-web-devicons": "nvim-web-devicons",
         "phpactor-nvim": "phpactor-nvim",
         "sops-nix": "sops-nix",
         "tailiscope": "tailiscope",

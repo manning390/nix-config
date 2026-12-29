@@ -3,7 +3,8 @@
 {
   description = "Nix Configurations of Manning390";
 
-  outputs = inputs: inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./dendritic);
+  outputs =
+    inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./dendritic);
 
   inputs = {
     browser-bookmarks = {
@@ -79,6 +80,10 @@
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nvim-nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nvim-web-devicons = {
+      url = "github:nvim-tree/nvim-web-devicons/nvim-web-devicons-v0.101.1";
+      flake = false;
+    };
     phpactor-nvim = {
       url = "github:gbprod/phpactor.nvim/v1.0.1";
       flake = false;
