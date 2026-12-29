@@ -15,6 +15,8 @@ See the [documentation](docs/index.md) for setup guides and operational procedur
 - [ ] Neovim
     - [ ] Remove the Plenary `vim.F.if_nil` compatibility patch once `nvim-nixpkgs` includes the upstream fix.
     - [ ] Remove the LuaSnip `vim.F.if_nil` compatibility patch once `nvim-nixpkgs` includes the upstream fix.
+    - [ ] Remove the typescript-tools URI API compatibility patch once `nvim-nixpkgs` includes the upstream fix.
+    - [ ] Remove the nvim-lspconfig URI API compatibility patch once `nvim-nixpkgs` includes the upstream fix.
     - [ ] Remove the `nvim-web-devicons` source pin and restore its nixpkgs package once `nvim-nixpkgs` includes the `vim.nonnil` fix.
 - [ ] Keybindings
     - [x] First pass: selected Caelestia/dwindle bindings, pickers and reference
