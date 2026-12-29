@@ -7,8 +7,8 @@
   They do not import a per-plugin helper.
   Closely related plugins share a modules, see `treesitter.nix` & `telescope.nix`
   Each plugin keeps its own record and can still be disabled independently.
-- `plugin-options.nix` declares the shared plugin record options as a flake-parts module discovered by `import-tree`; no explicit import is needed.
-- `plugin-bundle.nix` is a flake-parts module discovered by `import-tree`. It creates the shared plugin package overrides, resolves records into plugin packages, extra executable packages, runtime paths, and one generated Lua spec list, wires the bundle into Home Manager, and exposes plugin update metadata.
+- `plugin-options.nix` declares the shared plugin record options as a flake-parts module.
+- `plugin-bundle.nix` creates the shared plugin package overrides, resolves records into plugin packages, extra executable packages, runtime paths, and one generated Lua spec list, wires the bundle into Home Manager, and exposes plugin update metadata.
   It also supplies `nvimPkgs` to the editor tool list in `default.nix`.
   The generated module is installed as `lua/config/plugin-specs.lua` and is not checked into Git.
 - `lua/config/loader.lua` translates explicit `main` + `opts` into setup hooks, then passes all specs to a single `lze.load()` call for cross-plugin ordering.
@@ -37,9 +37,8 @@
 ```
 
 `package` is a `pkgs.vimPlugins` attribute name, or a function from the editor's
-plugin package set to a derivation for special cases such as Treesitter.
+plugin package set to a derivation for special cases such as with Treesitter.
 The Lua name is the installed package directory, not necessarily the Nix name.
-Mark all embedded Lua with `# lua` for syntax highlighting.
 
 ## An external plugin
 
