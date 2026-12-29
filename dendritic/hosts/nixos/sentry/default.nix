@@ -27,17 +27,13 @@ in {
         _1password
         abidan-archive-backup
         homelab
-        nordvpn
+        vpn
         libreoffice
         caddy-local-ca
         ai
       ];
 
-      nixos = {
-        config,
-        pkgs,
-        ...
-      }: {
+      nixos = {config, ...}: {
         local = {
           ai.opencode.enable = true;
           # Work around unreliable resume until the hardware issue is diagnosed.
@@ -68,7 +64,6 @@ in {
           };
           sops.homeOnSeparatePartition = true;
           abidan-archive-backup.enable = false;
-          nordvpn.enable = true;
           ssh = {
             enable = true;
             users."${user}" = {
@@ -117,10 +112,6 @@ in {
             PermitRootLogin = "no";
           };
         };
-
-        environment.systemPackages = with pkgs; [
-          unstable.proton-vpn
-        ];
 
         environment.sessionVariables.COLEMAK = "1";
       };

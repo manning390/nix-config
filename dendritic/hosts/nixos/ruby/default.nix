@@ -27,6 +27,7 @@ in {
         homelab
         gaming
         caddy-local-ca
+        vpn
       ];
 
       nixos = {
