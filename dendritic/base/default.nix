@@ -14,6 +14,7 @@
         shells
         sops
         utilities
+        ncro
       ];
 
       nixos = {
