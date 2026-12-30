@@ -34,6 +34,7 @@ in {
             opencode.enable = true;
             codex.enable = true;
             litellm.enable = true;
+            litellm.url = "https://gateway.ai-infra.sage.com/v1";
           };
           kitty.enable = false;
           wsl.windowsUser = "msmanning";
@@ -84,8 +85,6 @@ in {
           BROWSER = "${pkgs.wsl-open}/bin/wsl-open";
           BROWSER_PROFILE = "default-release";
           PATH = "$HOME/.local/bin:$PATH";
-          # Company gateway; SSO credentials remain managed by `lite login`.
-          LITELLM_PROXY_URL = "https://gateway.ai-infra.sage.com";
         };
       };
     };
