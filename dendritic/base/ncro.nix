@@ -24,6 +24,10 @@
             public_key = "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=";
           }
           {
+            url = "https://ncro.cachix.org";
+            public_key = "ncro.cachix.org-1:xTDe41J3muUG8EH8Soe6HI4RZcWkEZd3Vhg+M6abUis=";
+          }
+          {
             url = "https://devenv.cachix.org";
             public_key = "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw=";
           }
