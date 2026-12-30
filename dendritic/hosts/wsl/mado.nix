@@ -65,7 +65,9 @@ in {
         };
       };
 
-      homeManager = {}; # Required for included homeMager modules to be imported
+      homeManager = {pkgs, ...}: {
+        home.packages = with pkgs; [unstable.ani-cli];
+      }; # Required for included homeMager modules to be imported
     };
   };
 }
